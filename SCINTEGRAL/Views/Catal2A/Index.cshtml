@@ -1,0 +1,89 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.Catal2AViewModel>
+@{
+    ViewData["Title"] = "Consulta Catálogo 2A";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string buscarRpu = ViewBag.BuscarRpu;
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-4">Información de SCM.CATAL2A</h2>
+
+    <!-- Buscador -->
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="text" name="buscarRpu" value="@buscarRpu" class="form-control" placeholder="Buscar por RPU..." />
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                @if (!string.IsNullOrEmpty(buscarRpu))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.I2aRpu)</th>
+                            <th>@Html.DisplayNameFor(model => model.I2aBuenPagador)</th>
+                            <th>@Html.DisplayNameFor(model => model.I2aPromedioDiario)</th>
+                            <th>@Html.DisplayNameFor(model => model.I2aTipoServicio)</th>
+                            <th>@Html.DisplayNameFor(model => model.I2aAceptaCheque)</th>
+                            <th>@Html.DisplayNameFor(model => model.I2aTarifaRegulada)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center p-4 text-muted">No se encontraron registros.</td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@item.I2aRpu</td>
+                                <td>@(item.I2aBuenPagador.HasValue? item.I2aBuenPagador.Value.ToString() : "N/A")</td>
+                                <td class="fw-bold text-success">
+                                    @(item.I2aPromedioDiario.HasValue? item.I2aPromedioDiario.Value.ToString("N6") : "N/A")
+                                </td>
+                                <td>@(item.I2aTipoServicio.HasValue? item.I2aTipoServicio.Value.ToString() : "N/A")</td>
+                                <td>@(item.I2aAceptaCheque.HasValue? item.I2aAceptaCheque.Value.ToString() : "N/A")</td>
+                                <td>@(string.IsNullOrEmpty(item.I2aTarifaRegulada) ? "N/A" : item.I2aTarifaRegulada)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Paginación -->
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+            <span class="text-muted">Página @paginaActual de @totalPaginas</span>
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual - 1)"
+                           asp-route-buscarRpu="@buscarRpu">Anterior</a>
+                    </li>
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual + 1)"
+                           asp-route-buscarRpu="@buscarRpu">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

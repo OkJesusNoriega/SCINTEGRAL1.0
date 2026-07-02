@@ -1,0 +1,229 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.Catal9ViewModel>
+
+@{
+    ViewData["Title"] = "Consulta Catálogo 9";
+
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas != null ? (int)ViewBag.TotalPaginas : 0;
+    string buscarTermino = ViewBag.BuscarTermino;
+}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="text-primary mb-4">
+        Información de SCM.CATAL9
+    </h2>
+
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-5">
+            <div class="input-group">
+
+                <input type="text"
+                       name="buscarTermino"
+                       value="@buscarTermino"
+                       class="form-control"
+                       placeholder="Buscar por RPU..." />
+
+                <button class="btn btn-primary" type="submit">
+                    Buscar
+                </button>
+
+                @if (!string.IsNullOrEmpty(buscarTermino))
+                {
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                }
+
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-striped mb-0 align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Html.DisplayNameFor(m => m.I9Rpu)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9FechaFac)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9TipoAde)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Digito)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9CarCre)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Motivo)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Saldo)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Energia)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Iva)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Dap)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Intereses)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9FechaOperacion)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9FechaVen)</th>
+                            <th>@Html.DisplayNameFor(m => m.I9Sts)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Any() && string.IsNullOrEmpty(ViewBag.BuscarTermino))
+                        {
+                            <tr>
+                                <td colspan="14" class="text-center">
+                                    Capture un RPU para realizar la consulta.
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td class="fw-bold text-primary">
+                                    @item.I9Rpu
+                                </td>
+
+                                <td>
+                                    @item.I9FechaFac.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @item.I9TipoAde
+                                </td>
+
+                                <td>
+                                    @item.I9Digito
+                                </td>
+
+                                <td>
+                                    @if (item.I9CarCre == 1)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Cargo
+                                        </span>
+                                    }
+                                    else if (item.I9CarCre == 9)
+                                    {
+                                        <span class="badge bg-success">
+                                            Crédito
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            N/A
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @item.I9Motivo
+                                </td>
+
+                                <td>
+                                    @(item.I9Saldo?.ToString("C2") ?? "$0.00")
+                                </td>
+
+                                <td>
+                                    @(item.I9Energia?.ToString("C2") ?? "$0.00")
+                                </td>
+
+                                <td>
+                                    @(item.I9Iva?.ToString("C2") ?? "$0.00")
+                                </td>
+
+                                <td>
+                                    @(item.I9Dap?.ToString("C2") ?? "$0.00")
+                                </td>
+
+                                <td>
+                                    @(item.I9Intereses?.ToString("C2") ?? "$0.00")
+                                </td>
+
+                                <td>
+                                    @item.I9FechaOperacion.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @(item.I9FechaVen?.ToString("dd/MM/yyyy") ?? "-")
+                                </td>
+
+                                <td>
+                                    @switch (item.I9Sts)
+                                    {
+                                        case 1:
+                                            <span class="badge bg-success">Activo</span>
+                                            break;
+
+                                        case 2:
+                                            <span class="badge bg-warning text-dark">Pendiente</span>
+                                            break;
+
+                                        case 3:
+                                            <span class="badge bg-danger">Cancelado</span>
+                                            break;
+
+                                        case 4:
+                                            <span class="badge bg-info text-dark">Completado</span>
+                                            break;
+
+                                        case 5:
+                                            <span class="badge bg-secondary">Pausa</span>
+                                            break;
+
+                                        default:
+                                            <span class="badge bg-light text-dark">N/A</span>
+                                            break;
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+
+            <span class="text-muted">
+                Página @paginaActual de @totalPaginas
+            </span>
+
+            <nav>
+                <ul class="pagination mb-0">
+
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual - 1)"
+                           asp-route-buscarTermino="@buscarTermino">
+                            Anterior
+                        </a>
+                    </li>
+
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual + 1)"
+                           asp-route-buscarTermino="@buscarTermino">
+                            Siguiente
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+
+        </div>
+    }
+
+</div>

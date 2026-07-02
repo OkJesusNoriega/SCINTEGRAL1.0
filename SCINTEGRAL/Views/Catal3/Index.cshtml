@@ -1,0 +1,97 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.Catal3ViewModel>
+@{
+    ViewData["Title"] = "Consulta Catálogo 3";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string buscarTermino = ViewBag.BuscarTermino;
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-4">Información de SCM.CATAL3 (Medidores)</h2>
+
+    <!-- Buscador Mixto (Medidor o RPU) -->
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-5">
+            <div class="input-group">
+                <input type="text" name="buscarTermino" value="@buscarTermino" class="form-control" placeholder="Buscar por número de Medidor o RPU..." />
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                @if (!string.IsNullOrEmpty(buscarTermino))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.I3Numed)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3Rpu)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3Cvmed)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3Status)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3CodigoMed)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3CodigoLot)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3Caratulas)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3Multiplicador)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3ClaveProceso)</th>
+                            <th>@Html.DisplayNameFor(model => model.I3SelloMed)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="10" class="text-center p-4 text-muted">No se encontraron registros de medidores.</td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@item.I3Numed</td>
+                                <td class="fw-bold text-secondary">@item.I3Rpu</td>
+                                <td>@item.I3Cvmed</td>
+                                <td>
+                                    <span class="badge bg-secondary">@item.I3Status</span>
+                                </td>
+                                <td>@(string.IsNullOrEmpty(item.I3CodigoMed) ? "N/A" : item.I3CodigoMed)</td>
+                                <td>@(string.IsNullOrEmpty(item.I3CodigoLot) ? "N/A" : item.I3CodigoLot)</td>
+                                <td>@(item.I3Caratulas.HasValue? item.I3Caratulas.Value.ToString() : "N/A")</td>
+                                <td>@(item.I3Multiplicador.HasValue? item.I3Multiplicador.Value.ToString() : "N/A")</td>
+                                <td>@(item.I3ClaveProceso.HasValue? item.I3ClaveProceso.Value.ToString() : "N/A")</td>
+                                <td>@(string.IsNullOrEmpty(item.I3SelloMed) ? "N/A" : item.I3SelloMed)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Paginación -->
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+            <span class="text-muted">Página @paginaActual de @totalPaginas</span>
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual - 1)"
+                           asp-route-buscarTermino="@buscarTermino">Anterior</a>
+                    </li>
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual + 1)"
+                           asp-route-buscarTermino="@buscarTermino">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

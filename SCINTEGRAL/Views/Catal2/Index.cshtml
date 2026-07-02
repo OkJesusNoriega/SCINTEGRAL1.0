@@ -1,0 +1,125 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.Catal2ViewModel>
+@{
+    ViewData["Title"] = "Consulta Catálogo 2";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string buscarTermino = ViewBag.BuscarTermino; // Cambiado
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-primary mb-4">Información de SCM.CATAL2 (Usuarios)</h2>
+
+    <!-- Buscador Mixto (RPU o Nombre) -->
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-5">
+            <div class="input-group">
+                <input type="text" name="buscarTermino" value="@buscarTermino" class="form-control" placeholder="Buscar por RPU o por Nombre de usuario..." />
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                @if (!string.IsNullOrEmpty(buscarTermino))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                }
+            </div>
+        </div>
+    </form>
+
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle style="font-size: 0.9rem;"">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.C2sRpu)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sNombre)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sRfc)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sTarifa)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sIva)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sTaraux)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sGiro)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sHilos)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sCargaInst)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sCargaCont)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sTipoSuministro)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sDireccion)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sColonia)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sCalleAd1)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sCalleAd2)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sDeposito)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sEnvioRecibo)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sFechaAlta)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sEmpleado)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sEmpresa)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sTipoVi)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sFechaVi)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sNumNotif)</th>
+                            <th>@Html.DisplayNameFor(model => model.C2sRegion)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="24" class="text-center p-4 text-muted">No se encontraron registros.</td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@item.C2sRpu</td>
+                                <td class="text-wrap" style="max-width: 200px;">@item.C2sNombre</td>
+                                <td>@(string.IsNullOrEmpty(item.C2sRfc) ? "N/A" : item.C2sRfc)</td>
+                                <td>@item.C2sTarifa</td>
+                                <td>@item.C2sIva</td>
+                                <td>@item.C2sTaraux</td>
+                                <td>@item.C2sGiro</td>
+                                <td>@item.C2sHilos</td>
+                                <td>@item.C2sCargaInst</td>
+                                <td>@item.C2sCargaCont</td>
+                                <td>@item.C2sTipoSuministro</td>
+                                <td class="text-wrap" style="max-width: 150px;">@item.C2sDireccion</td>
+                                <td>@item.C2sColonia</td>
+                                <td>@item.C2sCalleAd1</td>
+                                <td>@item.C2sCalleAd2</td>
+                                <td>@(item.C2sDeposito.HasValue ? item.C2sDeposito.Value.ToString("C2") : "N/A")</td>
+                                <td>@item.C2sEnvioRecibo</td>
+                                <td>@(item.C2sFechaAlta.HasValue ? item.C2sFechaAlta.Value.ToString("dd/MM/yyyy") : "N/A")</td>
+                                <td>@item.C2sEmpleado</td>
+                                <td>@item.C2sEmpresa</td>
+                                <td>@item.C2sTipoVi</td>
+                                <td>@(item.C2sFechaVi.HasValue ? item.C2sFechaVi.Value.ToString("dd/MM/yyyy") : "N/A")</td>
+                                <td>@item.C2sNumNotif</td>
+                                <td>@item.C2sRegion</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Paginación Corregidos -->
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+            <span class="text-muted">Página @paginaActual de @totalPaginas</span>
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual - 1)"
+                           asp-route-buscarTermino="@buscarTermino">Anterior</a>
+                    </li>
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual + 1)"
+                           asp-route-buscarTermino="@buscarTermino">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+
+</div>

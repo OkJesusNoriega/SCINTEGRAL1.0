@@ -1,0 +1,93 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.Catal1ViewModel>
+@{
+    ViewData["Title"] = "Consulta Catálogo 1";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string buscarCiclo = ViewBag.BuscarCiclo;
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-4">Información de SCM.CATAL1</h2>
+
+    <!-- Formulario de Búsqueda -->
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="text" name="buscarCiclo" value="@buscarCiclo" class="form-control" placeholder="Buscar por número de Ciclo..." />
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                @if (!string.IsNullOrEmpty(buscarCiclo))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.C1Division)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1Zona)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1Agencia)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1Poblacion)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1Ruta)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1Ciclo)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1TipoFacturacion)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1Edo)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1Mpio)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1CapturadoFacturado)</th>
+                            <th>@Html.DisplayNameFor(model => model.C1UltimoMesFacturado)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="11" class="text-center p-4 text-muted">No se encontraron registros.</td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-secondary">@item.C1Division</td>
+                                <td>@item.C1Zona</td>
+                                <td>@item.C1Agencia</td>
+                                <td>@item.C1Poblacion</td>
+                                <td>@item.C1Ruta</td>
+                                <td>@item.C1Ciclo</td>
+                                <td>@item.C1TipoFacturacion</td>
+                                <td>@item.C1Edo</td>
+                                <td>@item.C1Mpio</td>
+                                <td>@item.C1CapturadoFacturado</td>
+                                <td>
+                                    @(item.C1UltimoMesFacturado.HasValue? item.C1UltimoMesFacturado.Value.ToString("dd/MM/yyyy") : "N/A")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Paginación -->
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+            <span class="text-muted">Página @paginaActual de @totalPaginas</span>
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual - 1)" asp-route-buscarCiclo="@buscarCiclo">Anterior</a>
+                    </li>
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual + 1)" asp-route-buscarCiclo="@buscarCiclo">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

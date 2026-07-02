@@ -1,0 +1,97 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.Catal1AViewModel>
+@{
+    ViewData["Title"] = "Consulta Catálogo 1A";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string buscarRuta = ViewBag.BuscarRuta;
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-primary mb-4">Información de SCM.CATAL1A</h2>
+
+    <!-- Formulario de Búsqueda -->
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="text" name="buscarRuta" value="@buscarRuta" class="form-control" placeholder="Buscar por número de Ruta..." />
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                @if (!string.IsNullOrEmpty(buscarRuta))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.Division)</th>
+                            <th>@Html.DisplayNameFor(model => model.Zona)</th>
+                            <th>@Html.DisplayNameFor(model => model.Agencia)</th>
+                            <th>@Html.DisplayNameFor(model => model.Poblacion)</th>
+                            <th>@Html.DisplayNameFor(model => model.Ruta)</th>
+                            <th>@Html.DisplayNameFor(model => model.Ciclo)</th>
+                            <th>@Html.DisplayNameFor(model => model.Anio)</th>
+                            <th>@Html.DisplayNameFor(model => model.Mes)</th>
+                            <th>@Html.DisplayNameFor(model => model.Tipo)</th>
+                            <th>@Html.DisplayNameFor(model => model.FechaLec)</th>
+                            <th>@Html.DisplayNameFor(model => model.FechaFact)</th>
+                            <th>@Html.DisplayNameFor(model => model.FechaRep)</th>
+                            <th>@Html.DisplayNameFor(model => model.FechaVenc)</th>
+                            <th>@Html.DisplayNameFor(model => model.FechaCor)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="14" class="text-center p-4 text-muted">No se encontraron registros.</td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-secondary">@item.Division</td>
+                                <td>@item.Zona</td>
+                                <td>@item.Agencia</td>
+                                <td>@item.Poblacion</td>
+                                <td>@item.Ruta</td>
+                                <td>@item.Ciclo</td>
+                                <td>@item.Anio</td>
+                                <td>@item.Mes</td>
+                                <td>@item.Tipo</td>
+                                <td>@(string.IsNullOrEmpty(item.FechaLec) ? "N/A" : item.FechaLec)</td>
+                                <td>@(string.IsNullOrEmpty(item.FechaFact) ? "N/A" : item.FechaFact)</td>
+                                <td>@(string.IsNullOrEmpty(item.FechaRep) ? "N/A" : item.FechaRep)</td>
+                                <td>@(string.IsNullOrEmpty(item.FechaVenc) ? "N/A" : item.FechaVenc)</td>
+                                <td>@(string.IsNullOrEmpty(item.FechaCor) ? "N/A" : item.FechaCor)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Paginación -->
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+            <span class="text-muted">Página @paginaActual de @totalPaginas</span>
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual - 1)" asp-route-buscarRuta="@buscarRuta">Anterior</a>
+                    </li>
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual + 1)" asp-route-buscarRuta="@buscarRuta">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

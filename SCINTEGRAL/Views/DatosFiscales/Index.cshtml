@@ -1,0 +1,156 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.DatosFiscalesViewModel>
+
+@{
+    ViewData["Title"] = "Consulta Datos Fiscales";
+
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas != null ? (int)ViewBag.TotalPaginas : 0;
+    string buscarTermino = ViewBag.BuscarTermino;
+}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="text-primary mb-4">
+        Información de SCM.DATOS_FISCALES
+    </h2>
+
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-5">
+            <div class="input-group">
+
+                <input type="text"
+                       name="buscarTermino"
+                       value="@buscarTermino"
+                       class="form-control"
+                       placeholder="Buscar por RPU..." />
+
+                <button class="btn btn-primary" type="submit">
+                    Buscar
+                </button>
+
+                @if (!string.IsNullOrEmpty(buscarTermino))
+                {
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                }
+
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-striped mb-0 align-middle">
+
+                    <thead class="table-dark text-nowrap">
+                        <tr>
+                            <th>@Html.DisplayNameFor(m => m.DF_RPU)</th>
+                            <th>@Html.DisplayNameFor(m => m.DF_RFC)</th>
+                            <th>@Html.DisplayNameFor(m => m.DF_RAZON_SOCIAL)</th>
+                            <th>@Html.DisplayNameFor(m => m.DF_REGIMEN_FISCAL)</th>
+                            <th>@Html.DisplayNameFor(m => m.DF_USO_CFDI)</th>
+                            <th>Dirección Fiscal</th>
+                            <th>@Html.DisplayNameFor(m => m.DF_CODPOSTAL)</th>
+                            <th>@Html.DisplayNameFor(m => m.DF_FECHA_MOD)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Any() && string.IsNullOrEmpty(buscarTermino))
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    Capture un RPU para realizar la consulta.
+                                </td>
+                            </tr>
+                        }
+                        else if (!Model.Any() && !string.IsNullOrEmpty(buscarTermino))
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    No se encontraron registros para el RPU ingresado.
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">
+                                    @item.DF_RPU
+                                </td>
+                                <td class="font-monospace text-uppercase">
+                                    @item.DF_RFC
+                                </td>
+                                <td class="text-uppercase text-wrap" style="max-width: 250px;">
+                                    @item.DF_RAZON_SOCIAL
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary">@item.DF_REGIMEN_FISCAL</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">@item.DF_USO_CFDI</span>
+                                </td>
+                                <td class="text-muted text-wrap style-sm" style="max-width: 300px;">
+                                    @($"{item.DF_CALLE} Ext: {item.DF_NUM_EXT}{(string.IsNullOrEmpty(item.DF_NUM_INT) ? "" : $" Int: {item.DF_NUM_INT}")}, Col. {item.DF_COLONIA}, {item.DF_MUNICIPIO}, {item.DF_ESTADO}")
+                                </td>
+                                <td>
+                                    @item.DF_CODPOSTAL
+                                </td>
+                                <td class="text-nowrap">
+                                    @(item.DF_FECHA_MOD.HasValue ? item.DF_FECHA_MOD.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+
+            <span class="text-muted">
+                Página @paginaActual de @totalPaginas
+            </span>
+
+            <nav>
+                <ul class="pagination mb-0">
+
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual - 1)"
+                           asp-route-buscarTermino="@buscarTermino">
+                            Anterior
+                        </a>
+                    </li>
+
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@(paginaActual + 1)"
+                           asp-route-buscarTermino="@buscarTermino">
+                            Siguiente
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+
+        </div>
+    }
+
+</div>

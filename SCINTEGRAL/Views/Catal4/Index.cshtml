@@ -1,0 +1,137 @@
+﻿@model IEnumerable<SCINTEGRAL.ViewModels.Catal4ViewModel>
+@{
+    ViewData["Title"] = "Consulta Catálogo 4";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string buscarTermino = ViewBag.BuscarTermino;
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-primary mb-4">Información de SCM.CATAL4 (Adeudos)</h2>
+
+    <!-- Buscador Inteligente por RPU -->
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-md-5">
+            <div class="input-group">
+                <input type="text" name="buscarTermino" value="@buscarTermino" class="form-control" placeholder="Buscar por RPU..." />
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                @if (!string.IsNullOrEmpty(buscarTermino))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle style=" font-size: 0.9rem;"">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.I4Rpu)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4FechaAde)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4TipoAde)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4Digito)</th>
+                            <th>Periodo Consumo</th>
+                            <th>@Html.DisplayNameFor(model => model.I4Kwh)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4Energia)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4Iva)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4Dap)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4TarifaFac)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4Total)</th>
+                            <th>@Html.DisplayNameFor(model => model.I4Sts)</th>
+                            <th>Operación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="13" class="text-center p-4 text-muted">No se encontraron registros de adeudos.</td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@item.I4Rpu</td>
+                                <td>@item.I4FechaAde.ToString("MM/yyyy")</td>
+                                <td class="text-center">@item.I4TipoAde</td>
+                                <td class="text-center">@item.I4Digito</td>
+                                <td class="text-nowrap text-muted" style="font-size: 0.85rem;">
+                                    Del: @(item.I4PeriodoConsumoDesde.HasValue? item.I4PeriodoConsumoDesde.Value.ToString("dd/MM/yyyy") : "N/A")<br />
+                                    Al: @(item.I4PeriodoConsumoHasta.HasValue? item.I4PeriodoConsumoHasta.Value.ToString("dd/MM/yyyy") : "N/A")
+                                </td>
+                                <td>@(string.IsNullOrEmpty(item.I4Kwh) ? "N/A" : item.I4Kwh)</td>
+                                <td>@(item.I4Energia.HasValue? item.I4Energia.Value.ToString("C2") : "$0.00")</td>
+                                <td>@(item.I4Iva.HasValue? item.I4Iva.Value.ToString("C2") : "$0.00")</td>
+                                <td>@(item.I4Dap.HasValue? item.I4Dap.Value.ToString("C2") : "$0.00")</td>
+                                <td>
+                                    @if (item.I4TarifaFac.HasValue)
+                                    {
+                                        <span>@(item.I4TarifaFac == 1 ? "DAC" : "Normal")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>N/A</span>
+                                    }
+                                </td>
+                                <td class="fw-bold text-success">@(item.I4Total.HasValue? item.I4Total.Value.ToString("C2") : "$0.00")</td>
+                                <td>
+                                    @switch (item.I4Sts)
+                                    {
+                                        case 1:
+                                            <span class="badge bg-success">Activo</span>
+                                            break;
+                                        case 2:
+
+                                            <span class="badge bg-warning text-dark">Pendiente</span>
+                                            break;
+                                        case 3:
+
+                                            <span class="badge bg-danger">Cancelado</span>
+                                            break;
+                                        case 4:
+
+                                            <span class="badge bg-info text-dark">Completado</span>
+                                            break;
+                                        case 5:
+
+                                            <span class="badge bg-secondary">Pausa</span>
+                                            break;
+                                        default:
+
+                                            <span class="badge bg-light text-dark">N/A</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="text-muted" style="font-size: 0.85rem;">
+                                    F: @(item.I4FechaOperacion.HasValue? item.I4FechaOperacion.Value.ToString("dd/MM/yyyy") : "N/A")<br />
+                                    Op: @(string.IsNullOrEmpty(item.I4ClaveOperador) ? "N/A" : item.I4ClaveOperador)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Paginación -->
+    @if (totalPaginas > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+            <span class="text-muted">Página @paginaActual de @totalPaginas</span>
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual - 1)" asp-route-buscarTermino="@buscarTermino">Anterior</a>
+                    </li>
+                    <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual + 1)" asp-route-buscarTermino="@buscarTermino">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

@@ -1,0 +1,256 @@
+﻿@model SCINTEGRAL.ViewModels.DetalleClienteConsolidadoViewModel
+
+@{
+    ViewData["Title"] = "Expediente del Cliente - " + Model.RPU;
+}
+
+<div class="container-fluid mt-4">
+    <div class="card shadow border-0 rounded-3 mb-4">
+        <div class="card-body p-4 bg-dark text-white rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="badge bg-warning text-dark fw-bold mb-2">SISTEMA INTEGRAL DE CONSULTA</span>
+                <h2 class="m-0"><i class="bi bi-folder2-open text-warning me-2"></i> Expediente del Cliente: @Model.RPU</h2>
+                <p class="text-white-50 m-0 mt-1">@Model.Nombre | Cuenta: @Model.NumCta</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-outline-light px-3 fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Volver a Buscar
+                </a>
+
+                <div class="dropdown">
+                    <button class="btn btn-danger dropdown-toggle px-3 fw-bold shadow" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-file-earmark-pdf me-1"></i> Descargar PDF
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li>
+                            <a class="dropdown-item fw-semibold"
+                               asp-controller="Reporte"
+                               asp-action="DescargarPDF"
+                               asp-route-rpu="@Model.RPU"
+                               asp-route-tipo="Completo">
+                                <i class="bi bi-file-earmark-text me-2 text-danger"></i>Reporte Completo
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item fw-semibold"
+                               asp-controller="Reporte"
+                               asp-action="DescargarPDF"
+                               asp-route-rpu="@Model.RPU"
+                               asp-route-tipo="Adeudos">
+                                <i class="bi bi-clock-history me-2 text-warning"></i>Historial de Adeudos
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item fw-semibold"
+                               asp-controller="Reporte"
+                               asp-action="DescargarPDF"
+                               asp-route-rpu="@Model.RPU"
+                               asp-route-tipo="Lecturas">
+                                <i class="bi bi-speedometer2 me-2 text-primary"></i>Historial de Lecturas
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <a asp-controller="BusquedaAvanzada"
+                   asp-action="ExportarExcel"
+                   asp-route-rpu="@Model.RPU"
+                   class="btn btn-success px-3 fw-bold shadow">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Exportar a Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 col-md-5">
+            <div class="card shadow border-0 rounded-3 mb-4">
+                <div class="card-header bg-light py-3 border-0">
+                    <h5 class="m-0 text-secondary fw-bold"><i class="bi bi-person-vcard text-primary me-2"></i> Datos del Cliente</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small d-block fw-semibold">Razón Social / Nombre</label>
+                        <span class="fw-bold text-dark fs-5">@Model.Nombre</span>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="text-muted small d-block fw-semibold">Número de Cuenta</label>
+                            <span class="fw-bold text-secondary">@Model.NumCta</span>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small d-block fw-semibold">No. Medidor</label>
+                            <span class="fw-bold text-success"><i class="bi bi-cpu me-1"></i> @Model.MedidorNumero</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small d-block fw-semibold">RFC</label>
+                        <span class="font-monospace fw-semibold text-muted">@Model.RFC</span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small d-block fw-semibold">Estatus del Cliente</label>
+                        @if (Model.EstatusTraducido == "ACTIVO")
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success px-3 py-1 fw-bold">@Model.EstatusTraducido</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-1 fw-bold">@Model.EstatusTraducido</span>
+                        }
+                    </div>
+                    <hr />
+                    <div class="mb-2">
+                        <label class="text-muted small d-block fw-semibold">Dirección Completa</label>
+                        <span class="fw-semibold text-dark small"><i class="bi bi-geo-alt text-danger me-1"></i> @Model.Domicilio, Col. @Model.Colonia, @Model.Municipio, @Model.Estado, C.P. @Model.CodigoPostal</span>
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-muted small d-block fw-semibold">Correo Electrónico</label>
+                        <span class="fw-semibold small text-primary"><i class="bi bi-envelope me-1"></i> @Model.Correo</span>
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-muted small d-block fw-semibold">Teléfono Particular</label>
+                        <span class="fw-semibold small text-dark"><i class="bi bi-telephone me-1"></i> @Model.Telefono</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow border-0 rounded-3 mb-4 bg-light">
+                <div class="card-header bg-secondary text-white py-3 border-0 rounded-top-3">
+                    <h5 class="m-0 fw-bold"><i class="bi bi-cash-coin me-2"></i> Resumen Financiero</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-secondary fw-semibold">Saldo Total Adeudado:</span>
+                        <span class="fs-4 fw-extrabold text-danger">@string.Format("{0:C}", Model.SaldoTotal ?? 0)</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">Cantidad de Adeudos:</span>
+                        <span class="badge bg-danger rounded-pill px-2">@Model.CantAdeudos</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">Consumo Promedio:</span>
+                        <span class="fw-bold">@Model.ConsumoPromedioKwh kWh</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Último Pago Registrado:</span>
+                        <span class="fw-bold text-success small">
+                            @(Model.FechaUltimoPago.HasValue? Model.FechaUltimoPago.Value.ToString("dd/MM/yyyy") : "Sin registros de pago")
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 col-md-7">
+            <ul class="nav nav-tabs border-bottom-2 mb-3" id="expedienteTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active fw-bold text-uppercase py-2" id="facturas-tab" data-bs-toggle="tab" data-bs-target="#facturas" type="button">
+                        <i class="bi bi-receipt-cutoff me-1"></i> Facturación y Adeudos
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-bold text-uppercase py-2" id="lecturas-tab" data-bs-toggle="tab" data-bs-target="#lecturas" type="button">
+                        <i class="bi bi-speedometer2 me-1"></i> Historial de Lecturas
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="expedienteTabsContent">
+                <div class="tab-pane fade show active" id="facturas" role="tabpanel">
+                    <div class="card shadow border-0 rounded-3">
+                        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                            <table class="table table-hover table-striped mb-0 align-middle">
+                                <thead class="table-dark sticky-top">
+                                    <tr>
+                                        <th>Periodo</th>
+                                        <th class="text-end">Facturado</th>
+                                        <th class="text-end">Pagado</th>
+                                        <th class="text-end">Saldo</th>
+                                        <th>Vencimiento</th>
+                                        <th class="text-center">Sts</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (!Model.HistorialFacturacion.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4 text-muted">No se registran adeudos ni facturas previas.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var fac in Model.HistorialFacturacion)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold">
+                                                    @(fac.Periodo.HasValue? fac.Periodo.Value.ToString("MM/yyyy") : "-")
+                                                </td>
+                                                <td class="text-end">@string.Format("{0:C}", fac.ImporteFacturado ?? 0)</td>
+                                                <td class="text-end text-success">@string.Format("{0:C}", fac.ImportePagado ?? 0)</td>
+                                                <td class="text-end fw-bold @(fac.Saldo > 0 ? "text-danger" : "text-secondary")">
+                                                    @string.Format("{0:C}", fac.Saldo ?? 0)
+                                                </td>
+                                                <td>
+                                                    @(fac.FechaVencimiento.HasValue && fac.FechaVencimiento.Value.Year < 2040
+                                                                                                ? fac.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                                                                                : "-")
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge @(fac.Estatus == "P" || fac.Saldo == 0 ? "bg-success" : "bg-danger")">@fac.Estatus</span>
+                                        </td>
+                                    </tr>
+                                                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="lecturas" role="tabpanel">
+                    <div class="card shadow border-0 rounded-3">
+                        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                            <table class="table table-hover table-striped mb-0 align-middle">
+                                <thead class="table-dark sticky-top">
+                                    <tr>
+                                        <th>Periodo</th>
+                                        <th>Lectura Act.</th>
+                                        <th>Lectura Ant.</th>
+                                        <th class="text-end">Consumo (kWh)</th>
+                                        <th>Tipo Mov.</th>
+                                        <th>Fecha/Hora Captura</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (!Model.HistorialLecturas.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4 text-muted">No se registran lecturas para este medidor.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var lec in Model.HistorialLecturas)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold text-primary">@lec.Periodo</td>
+                                                <td>@lec.LecturaActual</td>
+                                                <td>@lec.LecturaAnterior</td>
+                                                <td class="text-end fw-bold text-dark">@lec.ConsumoKwh</td>
+                                                <td>
+                                                    <span class="badge bg-info text-dark">@lec.TipoLecturaTraducido</span>
+                                                </td>
+                                                <td class="small text-muted">@lec.Fecha</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
+
