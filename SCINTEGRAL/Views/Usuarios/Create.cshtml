@@ -1,57 +1,107 @@
-﻿@model SCINTEGRAL.ModelsUsuarios.Usuario
+@model SCINTEGRAL.ModelsUsuarios.Usuario
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Registrar Usuario";
 }
 
-<h1>Create</h1>
-
-<h4>Usuario</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="RPE" class="control-label"></label>
-                <input asp-for="RPE" class="form-control" />
-                <span asp-validation-for="RPE" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Nombre" class="control-label"></label>
-                <input asp-for="Nombre" class="form-control" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Apellido_Paterno" class="control-label"></label>
-                <input asp-for="Apellido_Paterno" class="form-control" />
-                <span asp-validation-for="Apellido_Paterno" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Apellido_Materno" class="control-label"></label>
-                <input asp-for="Apellido_Materno" class="form-control" />
-                <span asp-validation-for="Apellido_Materno" class="text-danger"></span>
-            </div>
-            <div class="form-group mb-3">
-                <label asp-for="PasswordHash" class="control-label">Contraseña</label>
-                <input asp-for="PasswordHash" type="password" class="form-control" />
-                <span asp-validation-for="PasswordHash" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="container mt-4 fade-in">
+    <!-- Header Section -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1" style="color: #2C3C1F;">Registrar Nuevo Usuario</h2>
+        <p class="text-muted small">Complete la información para crear un nuevo usuario con acceso al sistema</p>
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-custom border-0 shadow-sm p-4 p-md-5">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                    <div class="row">
+                        <!-- RPE Input -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="RPE" class="form-label">RPE</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-badge-fill"></i></span>
+                                    <input asp-for="RPE" class="form-control" placeholder="Ej. RPE12345" />
+                                </div>
+                                <span asp-validation-for="RPE" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Email" class="form-label">Correo Electrónico</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                    <input asp-for="Email" class="form-control" type="email" placeholder="ejemplo@cfe.mx" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nombre Input -->
+                    <div class="form-group mb-3">
+                        <label asp-for="Nombre" class="form-label">Nombre(s)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input asp-for="Nombre" class="form-control" placeholder="Nombre completo" />
+                        </div>
+                        <span asp-validation-for="Nombre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <!-- Apellido Paterno -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Apellido_Paterno" class="form-label">Apellido Paterno</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input asp-for="Apellido_Paterno" class="form-control" placeholder="Paterno" />
+                                </div>
+                                <span asp-validation-for="Apellido_Paterno" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Apellido Materno -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Apellido_Materno" class="form-label">Apellido Materno</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-circle"></i></span>
+                                    <input asp-for="Apellido_Materno" class="form-control" placeholder="Materno" />
+                                </div>
+                                <span asp-validation-for="Apellido_Materno" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Input -->
+                    <div class="form-group mb-4">
+                        <label asp-for="PasswordHash" class="form-label">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input asp-for="PasswordHash" type="password" class="form-control" placeholder="Definir contraseña de acceso" />
+                        </div>
+                        <span asp-validation-for="PasswordHash" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2.5">
+                            <i class="bi bi-arrow-left me-2"></i> Regresar al Listado
+                        </a>
+                        <button type="submit" class="btn btn-primary px-5 py-2.5 shadow-sm">
+                            <i class="bi bi-check-circle-fill me-2"></i> Crear Usuario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {

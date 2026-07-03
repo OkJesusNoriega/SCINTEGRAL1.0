@@ -1,71 +1,82 @@
-﻿@model IEnumerable<SCINTEGRAL.ModelsUsuarios.Usuario>
+@model IEnumerable<SCINTEGRAL.ModelsUsuarios.Usuario>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Administración de Usuarios";
 }
 
-<h1>Index</h1>
+<div class="container mt-4 fade-in">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1" style="color: #2C3C1F;">Usuarios del Sistema</h2>
+            <p class="text-muted small mb-0">Gestión de cuentas y accesos para el personal de SCIntegral Virtual</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary px-4 py-2.5 shadow-sm">
+                <i class="bi bi-person-plus-fill me-2"></i> Registrar Usuario
+            </a>
+        </div>
+    </div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.RPE)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Apellido_Paterno)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Apellido_Materno)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PasswordHash)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaCreacion)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.RPE)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Apellido_Paterno)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Apellido_Materno)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PasswordHash)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.FechaCreacion)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdUsuario">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdUsuario">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdUsuario">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <!-- Main Card Container -->
+    <div class="card card-custom border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-container-custom">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="bi bi-person-badge-fill me-1"></i> RPE</th>
+                                <th><i class="bi bi-envelope-fill me-1"></i> @Html.DisplayNameFor(model => model.Email)</th>
+                                <th><i class="bi bi-person-fill me-1"></i> Nombre Completo</th>
+                                <th><i class="bi bi-lock-fill me-1"></i> Contraseña</th>
+                                <th><i class="bi bi-calendar-event-fill me-1"></i> Alta</th>
+                                <th class="text-center"><i class="bi bi-tools me-1"></i> Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center p-5 text-muted">
+                                        <i class="bi bi-people-fill d-block mb-2" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                        No se encontraron usuarios registrados en el sistema.
+                                    </td>
+                                </tr>
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold" style="color: #2C3C1F;">@item.RPE</td>
+                                    <td class="text-muted">@item.Email</td>
+                                    <td>
+                                        <span class="fw-medium text-dark">@item.Nombre @item.Apellido_Paterno @item.Apellido_Materno</span>
+                                    </td>
+                                    <td>
+                                        <code class="text-secondary small">••••••••••••</code>
+                                    </td>
+                                    <td class="small text-muted">
+                                        @(item.FechaCreacion.HasValue ? item.FechaCreacion.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a asp-action="Edit" asp-route-id="@item.IdUsuario" class="btn btn-sm btn-outline-secondary" title="Editar" style="border-radius: 8px !important; padding: 0.4rem 0.6rem;">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a asp-action="Details" asp-route-id="@item.IdUsuario" class="btn btn-sm btn-outline-info" title="Detalles" style="border-radius: 8px !important; padding: 0.4rem 0.6rem; border-color: var(--sc-accent-green) !important; color: #2C3C1F !important;">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.IdUsuario" class="btn btn-sm btn-outline-danger" title="Eliminar" style="border-radius: 8px !important; padding: 0.4rem 0.6rem;">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

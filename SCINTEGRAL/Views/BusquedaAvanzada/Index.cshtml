@@ -1,4 +1,4 @@
-﻿@model SCINTEGRAL.ViewModels.FiltroBusquedaModel
+@model SCINTEGRAL.ViewModels.FiltroBusquedaModel
 
 @{
     ViewData["Title"] = "Búsqueda Avanzada de Clientes";
@@ -105,4 +105,153 @@
         </div>
     }
 
+    <!-- SECCIÓN: Expedientes Seleccionados -->
+    <div class="card shadow border-0 rounded-3 mt-4" id="seccion-seleccionados" style="@(ViewBag.Seleccionados == null || ((List<SCINTEGRAL.ViewModels.ClienteResultadoViewModel>)ViewBag.Seleccionados).Count == 0 ? "display: none;" : "")">
+        <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center rounded-top-3">
+            <h5 class="m-0">
+                <i class="bi bi-folder-check text-warning me-2"></i> Expedientes Seleccionados 
+                <span id="contador-seleccionados" class="badge bg-primary ms-2">@(ViewBag.Seleccionados != null ? ((List<SCINTEGRAL.ViewModels.ClienteResultadoViewModel>)ViewBag.Seleccionados).Count : 0)</span>
+            </h5>
+            <a asp-action="ExportarTodosExcel" class="btn btn-warning btn-sm fw-bold shadow-sm" id="btn-exportar-todos">
+                <i class="bi bi-file-earmark-excel-fill me-1"></i> Exportar Todos a Excel
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle" id="tabla-seleccionados">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>RPU</th>
+                            <th>Nombre Completo / Razón Social</th>
+                            <th>RFC</th>
+                            <th>Tarifa</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.Seleccionados != null)
+                        {
+                            foreach (var cliente in (List<SCINTEGRAL.ViewModels.ClienteResultadoViewModel>)ViewBag.Seleccionados)
+                            {
+                                <tr id="fila-sel-@cliente.RPU">
+                                    <td class="fw-bold text-primary">@cliente.RPU</td>
+                                    <td>@cliente.Nombre</td>
+                                    <td class="font-monospace">@cliente.RFC</td>
+                                    <td><span class="badge bg-light text-dark border">@cliente.Tarifa</span></td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-sm px-3 rounded-pill shadow-sm" onclick="quitarDeListaExcel('@cliente.RPU')">
+                                            <i class="bi bi-trash me-1"></i> Quitar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
 </div>
+
+@section Scripts {
+    <script>
+        function agregarAListaExcel(rpu) {
+            fetch('@Url.Action("AgregarRpu", "BusquedaAvanzada")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'rpu=' + encodeURIComponent(rpu)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('contador-seleccionados').innerText = data.count;
+                    document.getElementById('seccion-seleccionados').style.display = 'block';
+
+                    if (!document.getElementById('fila-sel-' + data.cliente.rpu)) {
+                        const tbody = document.querySelector('#tabla-seleccionados tbody');
+                        const newRow = document.createElement('tr');
+                        newRow.id = 'fila-sel-' + data.cliente.rpu;
+                        newRow.innerHTML = `
+                            <td class="fw-bold text-primary">${data.cliente.rpu}</td>
+                            <td>${data.cliente.nombre}</td>
+                            <td class="font-monospace">${data.cliente.rfc}</td>
+                            <td><span class="badge bg-light text-dark border">${data.cliente.tarifa}</span></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-outline-danger btn-sm px-3 rounded-pill shadow-sm" onclick="quitarDeListaExcel('${data.cliente.rpu}')">
+                                    <i class="bi bi-trash me-1"></i> Quitar
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(newRow);
+                    }
+                    
+                    alert('Expediente agregado: ' + data.cliente.rpu);
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al intentar agregar el expediente.');
+            });
+        }
+
+        function quitarDeListaExcel(rpu) {
+            fetch('@Url.Action("QuitarRpu", "BusquedaAvanzada")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: 'rpu=' + encodeURIComponent(rpu)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('contador-seleccionados').innerText = data.count;
+
+                    const row = document.getElementById('fila-sel-' + rpu);
+                    if (row) {
+                        row.remove();
+                    }
+
+                    if (data.count === 0) {
+                        document.getElementById('seccion-seleccionados').style.display = 'none';
+                    }
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al intentar quitar el expediente.');
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const countElem = document.getElementById('contador-seleccionados');
+            if (countElem) {
+                const count = parseInt(countElem.innerText);
+                if (count > 0) {
+                    document.getElementById('seccion-seleccionados').style.display = 'block';
+                }
+            }
+
+            document.getElementById('btn-exportar-todos')?.addEventListener('click', function(e) {
+                setTimeout(() => {
+                    const tbody = document.querySelector('#tabla-seleccionados tbody');
+                    if (tbody) tbody.innerHTML = '';
+                    
+                    const countElem = document.getElementById('contador-seleccionados');
+                    if (countElem) countElem.innerText = '0';
+                    
+                    const seccion = document.getElementById('seccion-seleccionados');
+                    if (seccion) seccion.style.display = 'none';
+                }, 1000);
+            });
+        });
+    </script>
+}
+

@@ -13,21 +13,29 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// Configuraci髇 del sistema de sesiones por cookies
+// Configuraci贸n de sesiones
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// Configuraci贸n del sistema de sesiones por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Account/Login"; // Pantalla a la que redirige si no ha iniciado sesi髇
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(20); // Tiempo de expiraci髇 de la sesi髇
+        options.LoginPath = "/Account/Login"; // Pantalla a la que redirige si no ha iniciado sesi贸n
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(20); // Tiempo de expiraci贸n de la sesi贸n
     });
 
-// Conexion con nuestra carpeta .json donde viene la conexi髇 hacia la base de datos SQL SERVER
+// Conexion con nuestra carpeta .json donde viene la conexi贸n hacia la base de datos SQL SERVER
 
-// 1. BD de SC Integral (Informaci髇 Remota)
+// 1. BD de SC Integral (Informaci贸n Remota)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("SCintegral")));
 
-// 2. BD de Usuarios (Local / Creaci髇 de Cuentas)
+// 2. BD de Usuarios (Local / Creaci贸n de Cuentas)
 builder.Services.AddDbContext<UsuariosDbContext>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("USUARIOS")));
 
@@ -45,6 +53,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+
+app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();

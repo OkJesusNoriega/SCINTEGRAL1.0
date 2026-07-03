@@ -1,10 +1,13 @@
-﻿using ClosedXML.Excel;
+using ClosedXML.Excel;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SCINTEGRAL.Datos;
+using SCINTEGRAL.Models;
 using SCINTEGRAL.ViewModels;
 using System.IO;
+using System.Text.Json;
 
 namespace SCINTEGRAL.Controllers
 {
@@ -17,12 +20,11 @@ namespace SCINTEGRAL.Controllers
             _context = context;
         }
 
-        // ==================== INICIO DEL CAMBIO ====================
-
         // PASO 1: Página principal (Carga inicial vacía)
         public async Task<IActionResult> Index()
         {
             ViewBag.Coincidencias = null;
+            ViewBag.Seleccionados = await ObtenerSeleccionadosDetallesAsync();
             return View(new FiltroBusquedaModel());
         }
 
@@ -30,22 +32,20 @@ namespace SCINTEGRAL.Controllers
         [HttpGet]
         public async Task<IActionResult> BuscarClientes(FiltroBusquedaModel filtro)
         {
-            // Si el filtro viene nulo o ambos criterios vacíos, regresamos directo
+            ViewBag.Seleccionados = await ObtenerSeleccionadosDetallesAsync();
+
             if (filtro == null || (string.IsNullOrWhiteSpace(filtro.CriterioRPU) && string.IsNullOrWhiteSpace(filtro.CriterioNombre)))
             {
                 ViewBag.Coincidencias = null;
                 return View("Index");
             }
 
-            // Iniciamos la consulta apuntando a CATAL2 para obtener los datos comerciales
             var query = _context.CATAL2s.AsNoTracking().AsQueryable();
 
-            // 1. Filtrar por RPU si el usuario lo ingresó
             if (!string.IsNullOrWhiteSpace(filtro.CriterioRPU))
             {
                 query = query.Where(c => c.c2s_rpu.Contains(filtro.CriterioRPU.Trim()));
             }
-            // 2. Filtrar por Nombre si ingresó texto y no RPU
             else if (!string.IsNullOrWhiteSpace(filtro.CriterioNombre))
             {
                 var palabras = filtro.CriterioNombre.ToUpper().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -56,7 +56,6 @@ namespace SCINTEGRAL.Controllers
                 }
             }
 
-            // 3. Proyectar los resultados limitando a un top 50 por rendimiento
             var resultados = await query
                 .Take(50)
                 .Select(c => new ClienteResultadoViewModel
@@ -68,14 +67,10 @@ namespace SCINTEGRAL.Controllers
                 })
                 .ToListAsync();
 
-            // Asignamos la lista resultante a la bolsa que lee la vista Index.cshtml
             ViewBag.Coincidencias = resultados;
 
-            // Regresa a la vista Index manteniendo los campos llenos en el formulario
             return View("Index", filtro);
         }
-
-        // ==================== FIN DEL CAMBIO ====================
 
         public async Task<IActionResult> DetalleConsolidado(string rpu)
         {
@@ -84,7 +79,6 @@ namespace SCINTEGRAL.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // 1. Obtener los datos reales del cliente desde CATAL2
             var datosCliente = await _context.CATAL2s.AsNoTracking()
                 .FirstOrDefaultAsync(c => c.c2s_rpu == rpu);
 
@@ -93,7 +87,6 @@ namespace SCINTEGRAL.Controllers
                 return NotFound($"No se encontró ningún cliente registrado con el RPU: {rpu}");
             }
 
-            // 2. Obtener los campos de CATAL5 para el número de cuenta
             var catal5 = await _context.CATAL5s.AsNoTracking()
                 .FirstOrDefaultAsync(c => c.i5_rpu == rpu);
 
@@ -103,27 +96,21 @@ namespace SCINTEGRAL.Controllers
                 numeroCuentaCalculado = $"{catal5.i5_ciclo ?? ""}{catal5.i5_division ?? ""}{catal5.i5_zona ?? ""}{catal5.i5_agencia ?? ""}{catal5.i5_poblacion ?? ""}{catal5.i5_ruta ?? ""}{catal5.i5_folio ?? ""}";
             }
 
-            // 3. NUEVA LÓGICA: Verificar estatus basándonos en CATAL4 (Historial de Adeudos)
-            // Buscamos si existe algún registro de adeudo cuyo estatus indique que sigue pendiente/activo (ej. i4_sts == 1 o el código que use tu BD para adeudo activo)
             var tieneAdeudosActivos = await _context.CATAL4s.AsNoTracking()
-                .AnyAsync(a => a.i4_rpu == rpu && a.i4_sts == 1); // Cambia el '1' si el código de adeudo pendiente es diferente
+                .AnyAsync(a => a.i4_rpu == rpu && a.i4_sts == 1);
 
-            // Si tiene adeudos en CATAL4 determinamos su etiqueta para la vista
             string estatusFinal = tieneAdeudosActivos ? "ACTIVO" : "INACTIVO";
 
-            // 4. Consultar Datos Fiscales y de Contacto
             var datosFiscales = await _context.DATOS_FISCALEs.AsNoTracking()
                 .FirstOrDefaultAsync(df => df.df_rpu == rpu);
 
             var datosContacto = await _context.MAIL.AsNoTracking()
                 .FirstOrDefaultAsync(m => m.RPU == rpu);
 
-            // 5. Sacar el número de medidor desde la tabla CATALL
             var registroMedidor = await _context.CATALLs.AsNoTracking()
                 .Where(l => l.RPU == rpu)
                 .FirstOrDefaultAsync();
 
-            // 6. Construcción completa del expediente para la vista
             var expediente = new DetalleClienteConsolidadoViewModel
             {
                 RPU = datosCliente.c2s_rpu,
@@ -135,10 +122,7 @@ namespace SCINTEGRAL.Controllers
                 Estado = datosFiscales?.df_estado ?? "-",
                 CodigoPostal = "-",
                 Tarifa = datosCliente.c2s_tarifa ?? "-",
-
-                // LE ASIGNAMOS EL VALOR QUE LA VISTA EVALÚA ("ACTIVO" o "INACTIVO")
                 EstatusOriginal = estatusFinal,
-
                 Division = catal5?.i5_division ?? "NOROESTE",
                 Zona = catal5?.i5_zona ?? "HERMOSILLO",
                 Correo = datosContacto?.MAIL1 ?? "-",
@@ -149,9 +133,6 @@ namespace SCINTEGRAL.Controllers
                 MedidorNumero = registroMedidor != null ? registroMedidor.NUMED : "NO ASIGNADO"
             };
 
-            // ... (El resto del código de CATAL9 y CATALL de tu método se queda exactamente igual) ...
-
-            // 7. Cargar desde CATAL9 (Historial Facturación)
             expediente.HistorialFacturacion = await _context.CATAL9s.AsNoTracking()
                 .Where(c => c.i9_rpu == rpu)
                 .Select(c => new FacturacionItemViewModel
@@ -165,7 +146,6 @@ namespace SCINTEGRAL.Controllers
                 })
                 .ToListAsync();
 
-            // 8. Cargar desde CATALL (Historial Lecturas)
             expediente.HistorialLecturas = await _context.CATALLs.AsNoTracking()
                 .Where(c => c.RPU == rpu)
                 .Select(c => new LecturaItemViewModel
@@ -203,7 +183,6 @@ namespace SCINTEGRAL.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // 1. Obtener la información del cliente
             var datosCliente = await _context.CATAL2s.AsNoTracking().FirstOrDefaultAsync(c => c.c2s_rpu.Trim() == rpu.Trim());
             if (datosCliente == null) return NotFound("Cliente no encontrado.");
 
@@ -215,71 +194,44 @@ namespace SCINTEGRAL.Controllers
                 ? $"{(catal5.i5_ciclo ?? "").Trim()}{(catal5.i5_division ?? "").Trim()}{(catal5.i5_zona ?? "").Trim()}{(catal5.i5_agencia ?? "").Trim()}{(catal5.i5_poblacion ?? "").Trim()}{(catal5.i5_ruta ?? "").Trim()}{(catal5.i5_folio ?? "").Trim()}"
                 : "-";
 
-            // NUEVAS CONSULTAS AGREGADAS ANTES DEL EXCEL
             var catal2a = await _context.CATAL2As
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.i2a_rpu.Trim() == rpu.Trim());
 
-            var municipio = await (from c5 in _context.CATAL5s
-                                   join c1 in _context.CATAL1s
-                                   on new
-                                   {
-                                       Division = c5.i5_division,
-                                       Zona = c5.i5_zona,
-                                       Agencia = c5.i5_agencia,
-                                       Poblacion = c5.i5_poblacion,
-                                       Ruta = c5.i5_ruta,
-                                       Ciclo = c5.i5_ciclo
-                                   }
-                                   equals new
-                                   {
-                                       Division = c1.c1_division,
-                                       Zona = c1.c1_zona,
-                                       Agencia = c1.c1_agencia,
-                                       Poblacion = c1.c1_poblacion,
-                                       Ruta = c1.c1_ruta,
-                                       Ciclo = c1.c1_ciclo
-                                   }
-                                   where c5.i5_rpu.Trim() == rpu.Trim()
-                                   select c1.c1_mpio)
-                       .FirstOrDefaultAsync();
-
-            // ==================== ADEUDOS ====================
-
-            // Status que cuentan como adeudo
-            int[] estatusAdeudo =
+            // 🔥 CORRECCIÓN AQUÍ: Evitamos expresiones de Join pesadas para EF Core usando búsquedas por llaves limpias
+            string municipio = "-";
+            if (catal5 != null)
             {
-              0, 5, 9, 11, 17, 18, 61, 62, 63, 73, 76, 78, 85, 87, 96
-            };
+                var catal1 = await _context.CATAL1s.AsNoTracking()
+                    .FirstOrDefaultAsync(c1 => c1.c1_division == catal5.i5_division
+                                            && c1.c1_zona == catal5.i5_zona
+                                            && c1.c1_agencia == catal5.i5_agencia
+                                            && c1.c1_poblacion == catal5.i5_poblacion
+                                            && c1.c1_ruta == catal5.i5_ruta
+                                            && c1.c1_ciclo == catal5.i5_ciclo);
+                if (catal1 != null)
+                {
+                    municipio = catal1.c1_mpio;
+                }
+            }
 
-            // Tipos de adeudo válidos indicados por el ingeniero
-            int[] tiposAdeudoValidos =
-            {
-               1, 3
-            };
+            int[] estatusAdeudo = { 0, 5, 9, 11, 17, 18, 61, 62, 63, 73, 76, 78, 85, 87, 96 };
+            int[] tiposAdeudoValidos = { 1, 3 };
 
-            // 1. Traemos de la base de datos SOLO los registros de este RPU específico
-            // (Evitamos pasarle los arreglos a SQL para que no intente usar el caracter '$')
             var listaAdeudosBase = await _context.CATAL4s
                 .AsNoTracking()
                 .Where(x => x.i4_rpu == rpu && x.i4_sts.HasValue)
                 .ToListAsync();
 
-            // 2. Aplicamos los filtros de 'estatusAdeudo' y 'tiposAdeudoValidos' aquí en C# (en memoria)
             var listaAdeudos = listaAdeudosBase
                 .Where(x => estatusAdeudo.Contains(x.i4_sts.Value) && tiposAdeudoValidos.Contains(x.i4_tipo_ade))
                 .ToList();
 
-            // Sumar el importe (este código se queda igual que antes)
             double adeudos = listaAdeudos.Sum(x => x.i4_total ?? 0);
-
-            // Contar la cantidad de adeudos (este código se queda igual que antes)
             int cantAde = listaAdeudos.Count;
 
-            // 2. CREAR EL LIBRO DE EXCEL
             using (var workbook = new XLWorkbook())
             {
-                // PESTAÑA 1: RESUMEN DEL CLIENTE (Única pestaña que se conserva)
                 var wsResumen = workbook.Worksheets.Add("Resumen Cliente");
                 wsResumen.Cell("A1").Value = "EXPEDIENTE CONSOLIDADO DE CLIENTE";
                 wsResumen.Cell("A1").Style.Font.Bold = true;
@@ -318,7 +270,6 @@ namespace SCINTEGRAL.Controllers
                 }
                 wsResumen.Columns().AdjustToContents();
 
-                // 3. DESCARGAR EL ARCHIVO AL NAVEGADOR
                 using (var stream = new MemoryStream())
                 {
                     workbook.SaveAs(stream);
@@ -334,5 +285,295 @@ namespace SCINTEGRAL.Controllers
             }
         }
 
+        private List<string> GetSelectedRpus()
+        {
+            var listJson = HttpContext.Session.GetString("SelectedRpus");
+            return string.IsNullOrEmpty(listJson)
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(listJson);
+        }
+
+        private void SaveSelectedRpus(List<string> rpus)
+        {
+            var listJson = JsonSerializer.Serialize(rpus);
+            HttpContext.Session.SetString("SelectedRpus", listJson);
+        }
+        private async Task<List<ClienteResultadoViewModel>> ObtenerSeleccionadosDetallesAsync()
+        {
+            // 1. Recuperamos y limpiamos los RPUs seleccionados de la sesión
+            var rpus = GetSelectedRpus()
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct()
+                .ToList();
+
+            if (!rpus.Any())
+                return new List<ClienteResultadoViewModel>();
+
+            // 2. Formateamos los RPUs para una consulta SQL tradicional: 'RPU1', 'RPU2'
+            var rpusFormateados = string.Join(", ", rpus.Select(r => $"'{r.Replace("'", "''")}'"));
+
+            // 3. TRUCO DE EF CORE: Obtenemos automáticamente el nombre real y exacto de la tabla 
+            // tal como está mapeada en la base de datos (con su esquema si lo tiene, ej: [dbo].[CATAL2])
+            var entityType = _context.Model.FindEntityType(typeof(CATAL2));
+            var schema = entityType.GetSchema();
+            var tableName = entityType.GetTableName();
+
+            // Construimos el nombre completo de la tabla de forma segura
+            var nombreCompletoTabla = string.IsNullOrEmpty(schema) ? $"[{tableName}]" : $"[{schema}].[{tableName}]";
+
+            // 4. Construimos un Query SQL plano que SQL Server procesará de inmediato usando índices
+            var sql = $"SELECT * FROM {nombreCompletoTabla} WHERE c2s_rpu IN ({rpusFormateados})";
+
+            // 5. Ejecutamos directamente en la base de datos
+            var clientes = await _context.CATAL2s
+                .FromSqlRaw(sql)
+                .AsNoTracking()
+                .Select(c => new ClienteResultadoViewModel
+                {
+                    RPU = c.c2s_rpu.Trim(),
+                    Nombre = c.c2s_nombre != null ? c.c2s_nombre.Trim() : "SIN NOMBRE REGISTRADO",
+                    RFC = c.c2s_rfc ?? "SIN RFC",
+                    Tarifa = c.c2s_tarifa ?? "-"
+                })
+                .ToListAsync();
+
+            return clientes;
+        }
+
+        private async Task<ExpedienteExcelDto> ObtenerDatosExpedienteAsync(string rpu)
+        {
+            rpu = rpu?.Trim();
+            if (string.IsNullOrEmpty(rpu)) return null;
+
+            var datosCliente = await _context.CATAL2s.AsNoTracking().FirstOrDefaultAsync(c => c.c2s_rpu.Trim() == rpu);
+            if (datosCliente == null) return null;
+
+            var catal5 = await _context.CATAL5s.AsNoTracking().FirstOrDefaultAsync(c => c.i5_rpu.Trim() == rpu);
+            var datosFiscales = await _context.DATOS_FISCALEs.AsNoTracking().FirstOrDefaultAsync(df => df.df_rpu.Trim() == rpu);
+            var datosContacto = await _context.MAIL.AsNoTracking().FirstOrDefaultAsync(m => m.RPU.Trim() == rpu);
+
+            string numeroCuentaCalculado = catal5 != null
+                ? $"{(catal5.i5_ciclo ?? "").Trim()}{(catal5.i5_division ?? "").Trim()}{(catal5.i5_zona ?? "").Trim()}{(catal5.i5_agencia ?? "").Trim()}{(catal5.i5_poblacion ?? "").Trim()}{(catal5.i5_ruta ?? "").Trim()}{(catal5.i5_folio ?? "").Trim()}"
+                : "-";
+
+            var catal2a = await _context.CATAL2As
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.i2a_rpu.Trim() == rpu);
+
+            // 🔥 CORRECCIÓN AQUÍ TAMBIÉN (Mismo Join problemático reparado)
+            string municipio = "-";
+            if (catal5 != null)
+            {
+                var catal1 = await _context.CATAL1s.AsNoTracking()
+                    .FirstOrDefaultAsync(c1 => c1.c1_division == catal5.i5_division
+                                            && c1.c1_zona == catal5.i5_zona
+                                            && c1.c1_agencia == catal5.i5_agencia
+                                            && c1.c1_poblacion == catal5.i5_poblacion
+                                            && c1.c1_ruta == catal5.i5_ruta
+                                            && c1.c1_ciclo == catal5.i5_ciclo);
+                if (catal1 != null)
+                {
+                    municipio = catal1.c1_mpio;
+                }
+            }
+
+            int[] estatusAdeudo = { 0, 5, 9, 11, 17, 18, 61, 62, 63, 73, 76, 78, 85, 87, 96 };
+            int[] tiposAdeudoValidos = { 1, 3 };
+
+            var listaAdeudosBase = await _context.CATAL4s
+                .AsNoTracking()
+                .Where(x => x.i4_rpu == rpu && x.i4_sts.HasValue)
+                .ToListAsync();
+
+            var listaAdeudos = listaAdeudosBase
+                .Where(x => estatusAdeudo.Contains(x.i4_sts.Value) && tiposAdeudoValidos.Contains(x.i4_tipo_ade))
+                .ToList();
+
+            double adeudos = listaAdeudos.Sum(x => x.i4_total ?? 0);
+            int cantAde = listaAdeudos.Count;
+
+            return new ExpedienteExcelDto
+            {
+                RPU = datosCliente.c2s_rpu.Trim(),
+                NumCta = numeroCuentaCalculado,
+                Nombre = datosCliente.c2s_nombre != null ? datosCliente.c2s_nombre.Trim() : "SIN NOMBRE REGISTRADO",
+                Empresa = "0",
+                Tarifa = datosCliente.c2s_tarifa ?? "-",
+                EnvioRecibo = datosCliente.c2s_envio_recibo ?? "-",
+                RFC = datosCliente.c2s_rfc ?? "SIN RFC",
+                TipoServicio = catal2a?.i2a_tipo_servicio?.ToString() ?? "-",
+                Mail = datosContacto?.MAIL1 ?? "-",
+                Direccion = datosCliente.c2s_direccion ?? "-",
+                Colonia = datosCliente.c2s_colonia ?? "-",
+                CalleAd1 = datosCliente.c2s_calle_ad1 ?? "-",
+                CalleAd2 = datosCliente.c2s_calle_ad2 ?? "-",
+                Municipio = municipio ?? "-",
+                Giro = datosCliente.c2s_giro ?? "-",
+                Telefono = datosContacto?.TELEFONO_PARTICULAR ?? "-",
+                Adeudo = adeudos.ToString("0.00"),
+                CantAde = cantAde.ToString()
+            };
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AgregarRpu(string rpu)
+        {
+            if (string.IsNullOrWhiteSpace(rpu))
+            {
+                return Json(new { success = false, message = "RPU inválido." });
+            }
+
+            rpu = rpu.Trim();
+            var rpus = GetSelectedRpus();
+
+            if (rpus.Contains(rpu))
+            {
+                return Json(new { success = false, message = "El RPU ya ha sido seleccionado anteriormente." });
+            }
+
+            var cliente = await _context.CATAL2s.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.c2s_rpu.Trim() == rpu);
+
+            if (cliente == null)
+            {
+                return Json(new { success = false, message = "El RPU no existe en la base de datos." });
+            }
+
+            rpus.Add(rpu);
+            SaveSelectedRpus(rpus);
+
+            return Json(new
+            {
+                success = true,
+                message = "Expediente agregado correctamente.",
+                count = rpus.Count,
+                cliente = new
+                {
+                    rpu = cliente.c2s_rpu.Trim(),
+                    nombre = cliente.c2s_nombre != null ? cliente.c2s_nombre.Trim() : "SIN NOMBRE REGISTRADO",
+                    rfc = cliente.c2s_rfc ?? "SIN RFC",
+                    tarifa = cliente.c2s_tarifa ?? "-"
+                }
+            });
+        }
+
+        [HttpPost]
+        public IActionResult QuitarRpu(string rpu)
+        {
+            if (string.IsNullOrWhiteSpace(rpu))
+            {
+                return Json(new { success = false, message = "RPU inválido." });
+            }
+
+            rpu = rpu.Trim();
+            var rpus = GetSelectedRpus();
+
+            if (!rpus.Contains(rpu))
+            {
+                return Json(new { success = false, message = "El RPU no se encuentra en la lista de seleccionados." });
+            }
+
+            rpus.Remove(rpu);
+            SaveSelectedRpus(rpus);
+
+            return Json(new
+            {
+                success = true,
+                message = "Expediente quitado correctamente.",
+                count = rpus.Count
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportarTodosExcel()
+        {
+            var rpus = GetSelectedRpus();
+            if (rpus.Count == 0)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            using (var workbook = new XLWorkbook())
+            {
+                var ws = workbook.Worksheets.Add("Expedientes Seleccionados");
+
+                string[] headers = {
+                    "RPU", "NumCta", "Nombre", "Empresa", "Tarifa", "Envío Recibo", "RFC",
+                    "Tipo Servicio", "Mail", "Dirección", "Colonia", "Calle Ad1", "Calle Ad2",
+                    "Municipio", "Giro", "Teléfono", "Adeudo", "CantAde"
+                };
+
+                for (int i = 0; i < headers.Length; i++)
+                {
+                    ws.Cell(1, i + 1).Value = headers[i];
+                    ws.Cell(1, i + 1).Style.Font.Bold = true;
+                    ws.Cell(1, i + 1).Style.Fill.BackgroundColor = XLColor.FromHtml("#212529");
+                    ws.Cell(1, i + 1).Style.Font.FontColor = XLColor.White;
+                }
+
+                int rowIdx = 2;
+                foreach (var rpu in rpus)
+                {
+                    var exp = await ObtenerDatosExpedienteAsync(rpu);
+                    if (exp == null) continue;
+
+                    ws.Cell(rowIdx, 1).Value = exp.RPU;
+                    ws.Cell(rowIdx, 2).Value = exp.NumCta;
+                    ws.Cell(rowIdx, 3).Value = exp.Nombre;
+                    ws.Cell(rowIdx, 4).Value = exp.Empresa;
+                    ws.Cell(rowIdx, 5).Value = exp.Tarifa;
+                    ws.Cell(rowIdx, 6).Value = exp.EnvioRecibo;
+                    ws.Cell(rowIdx, 7).Value = exp.RFC;
+                    ws.Cell(rowIdx, 8).Value = exp.TipoServicio;
+                    ws.Cell(rowIdx, 9).Value = exp.Mail;
+                    ws.Cell(rowIdx, 10).Value = exp.Direccion;
+                    ws.Cell(rowIdx, 11).Value = exp.Colonia;
+                    ws.Cell(rowIdx, 12).Value = exp.CalleAd1;
+                    ws.Cell(rowIdx, 13).Value = exp.CalleAd2;
+                    ws.Cell(rowIdx, 14).Value = exp.Municipio;
+                    ws.Cell(rowIdx, 15).Value = exp.Giro;
+                    ws.Cell(rowIdx, 16).Value = exp.Telefono;
+
+                    if (double.TryParse(exp.Adeudo, out double adeudoVal))
+                    {
+                        ws.Cell(rowIdx, 17).Value = adeudoVal;
+                        ws.Cell(rowIdx, 17).Style.NumberFormat.Format = "$#,##0.00";
+                    }
+                    else
+                    {
+                        ws.Cell(rowIdx, 17).Value = exp.Adeudo;
+                    }
+
+                    if (int.TryParse(exp.CantAde, out int cantAdeVal))
+                    {
+                        ws.Cell(rowIdx, 18).Value = cantAdeVal;
+                    }
+                    else
+                    {
+                        ws.Cell(rowIdx, 18).Value = exp.CantAde;
+                    }
+
+                    rowIdx++;
+                }
+
+                ws.Columns().AdjustToContents();
+
+                HttpContext.Session.Remove("SelectedRpus");
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    var content = stream.ToArray();
+                    string nombreArchivo = $"Expedientes_Seleccionados_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                    return File(
+                        content,
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        nombreArchivo
+                    );
+                }
+            }
+        }
     }
 }

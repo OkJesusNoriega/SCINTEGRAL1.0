@@ -1,68 +1,151 @@
-﻿@model SCINTEGRAL.ViewModels.RegistroViewModel
+@model SCINTEGRAL.ViewModels.RegistroViewModel
 @{
     ViewData["Title"] = "Registro de Empleado";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow border-0 rounded-3">
-            <div class="card-body p-4">
-                <h2 class="text-center mb-4 text-primary">Crear Cuenta</h2>
+<div class="row justify-content-center align-items-stretch mt-4 mt-md-5 g-4">
+    <!-- Columna Izquierda: Ilustración y Mensaje Corporativo -->
+    <div class="col-lg-6 d-none d-lg-block">
+        <div class="auth-illustration-container h-100 text-center">
+            <svg width="180" height="180" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-4">
+                <!-- ID Card Background -->
+                <rect x="8" y="10" width="48" height="44" rx="4" fill="#2C3C1F" stroke="#9EA681" stroke-width="2" />
+                <!-- Photo Area -->
+                <rect x="14" y="16" width="16" height="20" rx="2" fill="#171B0A" stroke="#9EA681" stroke-width="1.5" />
+                <circle cx="22" cy="23" r="3" fill="#9EA681" />
+                <path d="M16 33c0-3 3-4 6-4s6 1 6 4" fill="#9EA681" />
+                <!-- Line Text lines -->
+                <line x1="36" y1="20" x2="48" y2="20" stroke="#9EA681" stroke-width="2" stroke-linecap="round" />
+                <line x1="36" y1="26" x2="48" y2="26" stroke="#9EA681" stroke-width="2" stroke-linecap="round" />
+                <line x1="36" y1="32" x2="44" y2="32" stroke="#9EA681" stroke-width="2" stroke-linecap="round" />
+                <!-- Badge clip at top -->
+                <rect x="26" y="4" width="12" height="6" rx="1" fill="#9EA681" />
+            </svg>
+            <h2 class="text-white fw-bold mb-3">Registro de Personal</h2>
+            <p class="text-white-50 px-4 fs-5" style="max-width: 480px; font-weight: 300;">
+                Forma parte del equipo de SCIntegral. Completa tus datos para comenzar.
+            </p>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Formulario de Registro -->
+    <div class="col-md-10 col-lg-6">
+        <div class="card card-custom border-0 shadow-lg h-100">
+            <div class="card-body p-4 p-md-5 d-flex flex-column justify-content-center">
+                <div class="text-center mb-4">
+                    <span class="d-lg-none">
+                        <i class="bi bi-person-badge-fill text-success" style="font-size: 3rem; color: #2C3C1F !important;"></i>
+                    </span>
+                    <h2 class="fw-bold mb-1" style="color: #2C3C1F;">Crear Cuenta</h2>
+                    <p class="text-muted small">Registra un nuevo usuario en la plataforma</p>
+                </div>
 
                 <form asp-action="Register" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
 
-                    <div class="form-group mb-3">
-                        <label asp-for="Rpe" class="form-label">RPE (Máx 12 caracteres)</label>
-                        <input asp-for="Rpe" class="form-control" maxlength="12" placeholder="Ingresa tu RPE" />
-                        <span asp-validation-for="Rpe" class="text-danger small"></span>
+                    <div class="row">
+                        <!-- RPE Input -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Rpe" class="form-label">RPE</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-badge-fill"></i></span>
+                                    <input asp-for="Rpe" class="form-control" maxlength="12" placeholder="Ej. RPE12345" />
+                                </div>
+                                <span asp-validation-for="Rpe" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Email" class="form-label">Correo Electrónico</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                    <input asp-for="Email" class="form-control" type="email" placeholder="ejemplo@cfe.mx" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label asp-for="Email" class="form-label">Correo Electrónico</label>
-                        <input asp-for="Email" class="form-control" type="email" placeholder="ejemplo@empresa.com" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
-                    </div>
-
+                    <!-- Nombre Input -->
                     <div class="form-group mb-3">
                         <label asp-for="Nombre" class="form-label">Nombre(s)</label>
-                        <input asp-for="Nombre" class="form-control" placeholder="Ingresa tu nombre" />
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input asp-for="Nombre" class="form-control" placeholder="Ingresa tu nombre completo" />
+                        </div>
                         <span asp-validation-for="Nombre" class="text-danger small"></span>
                     </div>
 
                     <div class="row">
+                        <!-- Apellido Paterno Input -->
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
                                 <label asp-for="ApellidoPaterno" class="form-label">Apellido Paterno</label>
-                                <input asp-for="ApellidoPaterno" class="form-control" placeholder="Paterno" />
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input asp-for="ApellidoPaterno" class="form-control" placeholder="Paterno" />
+                                </div>
                                 <span asp-validation-for="ApellidoPaterno" class="text-danger small"></span>
                             </div>
                         </div>
+
+                        <!-- Apellido Materno Input -->
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
                                 <label asp-for="ApellidoMaterno" class="form-label">Apellido Materno</label>
-                                <input asp-for="ApellidoMaterno" class="form-control" placeholder="Materno" />
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-circle"></i></span>
+                                    <input asp-for="ApellidoMaterno" class="form-control" placeholder="Materno" />
+                                </div>
                                 <span asp-validation-for="ApellidoMaterno" class="text-danger small"></span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label asp-for="Password" class="form-label">Contraseña</label>
-                        <input asp-for="Password" class="form-control" type="password" placeholder="Mínimo 6 caracteres" />
-                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    <div class="row">
+                        <!-- Password Input -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Password" class="form-label">Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                    <input asp-for="Password" class="form-control" type="password" placeholder="Mín. 6 caracteres" />
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- ConfirmPassword Input -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label asp-for="ConfirmPassword" class="form-label">Confirmar Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+                                    <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Repite contraseña" />
+                                </div>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="form-group mb-4">
-                        <label asp-for="ConfirmPassword" class="form-label">Confirmar Contraseña</label>
-                        <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Repite tu contraseña" />
-                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    <!-- Password strength visual aid -->
+                    <div class="alert alert-light border-0 d-flex align-items-center gap-2 mb-4 p-2" style="background-color: #F8F9F7; border-radius: 10px;">
+                        <i class="bi bi-info-circle-fill text-success" style="color: #6C875E !important;"></i>
+                        <span class="text-muted small">La contraseña debe contener al menos 6 caracteres.</span>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 btn-lg mb-3">Registrar Empleado</button>
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary w-100 btn-lg mb-3 py-3">
+                        <i class="bi bi-person-plus-fill me-2"></i> Registrar Empleado
+                    </button>
 
-                    <div class="text-center">
-                        <a asp-action="Login" class="text-decoration-none">¿Ya tienes cuenta? Inicia sesión aquí</a>
+                    <div class="text-center mt-2">
+                        <a asp-action="Login" class="text-decoration-none small text-success fw-bold" style="color: #6E754B !important;">
+                            ¿Ya tienes cuenta? Inicia sesión aquí
+                        </a>
                     </div>
                 </form>
             </div>

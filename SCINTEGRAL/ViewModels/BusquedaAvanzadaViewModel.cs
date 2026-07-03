@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SCINTEGRAL.ViewModels
@@ -85,5 +85,27 @@ namespace SCINTEGRAL.ViewModels
 
         public string TipoLecturaTraducido => TipoLecturaCodigo == "R" ? "Real" :
                                               TipoLecturaCodigo == "E" ? "Estimada" : "Promedio";
+    }
+
+    public class ExpedienteExcelDto
+    {
+        public string RPU { get; set; }
+        public string NumCta { get; set; }
+        public string Nombre { get; set; }
+        public string Empresa { get; set; } = "0";
+        public string Tarifa { get; set; }
+        public string EnvioRecibo { get; set; }
+        public string RFC { get; set; }
+        public string TipoServicio { get; set; }
+        public string Mail { get; set; }
+        public string Direccion { get; set; }
+        public string Colonia { get; set; }
+        public string CalleAd1 { get; set; }
+        public string CalleAd2 { get; set; }
+        public string Municipio { get; set; }
+        public string Giro { get; set; }
+        public string Telefono { get; set; }
+        public string Adeudo { get; set; }
+        public string CantAde { get; set; }
     }
 }

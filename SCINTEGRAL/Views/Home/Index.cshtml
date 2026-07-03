@@ -1,8 +1,206 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Bienvenido al inicio de SCintegral VIRTUAL </h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container fade-in">
+    <!-- Hero Section -->
+    <div class="hero-section text-white p-5 rounded-4 mb-5 text-center text-md-start">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="hero-title mb-3">Bienvenido a SCIntegral Virtual</h1>
+                <p class="hero-subtitle mb-4 text-white-50">
+                    Tu plataforma integral para la administración de información, clientes, rutas y procesos de facturación.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-md-start">
+                    <a href="#modulos" class="btn btn-primary btn-lg shadow-sm">
+                        <i class="bi bi-grid-fill me-2"></i> Explorar módulos
+                    </a>
+                    <a asp-controller="BusquedaAvanzada" asp-action="Index" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-search me-2"></i> Buscar clientes
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center">
+                <i class="bi bi-database-fill-gear text-white" style="font-size: 8rem; opacity: 0.15;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Message (Logged in user) -->
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-10 col-lg-8">
+                <div class="card card-custom border-0 p-4" style="background: linear-gradient(135deg, #ffffff 0%, #f9faf7 100%);">
+                    <div class="card-body d-flex align-items-center gap-4">
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success d-none d-sm-block">
+                            <i class="bi bi-emoji-smile-fill" style="font-size: 2.5rem; color: #6C875E;"></i>
+                        </div>
+                        <div>
+                            <h4 class="card-title mb-2 text-dark">
+                                👋 Hola, <strong style="color: #2C3C1F;">@User.Identity.Name</strong>
+                            </h4>
+                            <p class="card-text text-muted mb-1">
+                                Bienvenido nuevamente. Nos alegra tenerte de regreso.
+                            </p>
+                            <p class="card-text text-muted small">
+                                Esperamos que tengas una excelente jornada de trabajo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Quick Access Modules -->
+    <div id="modulos" class="scroll-mt">
+        <div class="text-center mb-4">
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 badge-custom text-uppercase fw-bold mb-2" style="color: #2C3C1F !important; background-color: rgba(44, 60, 31, 0.1) !important;">
+                Accesos Rápidos
+            </span>
+            <h2 class="fw-bold mb-3" style="color: #2C3C1F;">Módulos del Sistema</h2>
+            <p class="text-muted mx-auto" style="max-width: 600px;">
+                Seleccione el módulo al que desea acceder para administrar la información de SCIntegral.
+            </p>
+        </div>
+
+        <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-4 mb-5">
+            <!-- Card 1: Búsqueda Avanzada -->
+            <div class="col">
+                <a asp-controller="BusquedaAvanzada" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-search" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Búsqueda Avanzada</h5>
+                            <p class="card-text text-muted small">
+                                Encuentre clientes rápidamente utilizando filtros avanzados y criterios de búsqueda dinámicos.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 2: Clientes -->
+            <div class="col">
+                <a asp-controller="Catal2" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-people" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Clientes</h5>
+                            <p class="card-text text-muted small">
+                                Administre el catálogo completo de clientes con sus detalles, información básica y de contacto.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 3: Estadísticas -->
+            <div class="col">
+                <a asp-controller="Catal2A" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-bar-chart-line" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Estadísticas</h5>
+                            <p class="card-text text-muted small">
+                                Visualice datos estadísticos del catálogo de clientes y reportes de comportamiento comercial.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 4: Lecturas -->
+            <div class="col">
+                <a asp-controller="CataLL" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-file-earmark-ruled" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Lecturas</h5>
+                            <p class="card-text text-muted small">
+                                Registre y consulte el histórico de lecturas de medidores tomadas en campo por ruta.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 5: Adeudos -->
+            <div class="col">
+                <a asp-controller="Catal4" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-cash-stack" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Adeudos</h5>
+                            <p class="card-text text-muted small">
+                                Consulte el historial de facturación de los usuarios y el estado de sus deudas actuales.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 6: Rutas -->
+            <div class="col">
+                <a asp-controller="Catal1" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-map" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Rutas</h5>
+                            <p class="card-text text-muted small">
+                                Administre el catálogo de divisiones, zonas, agencias, poblaciones y rutas de distribución.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 7: Facturación -->
+            <div class="col">
+                <a asp-controller="Catal1A" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-calendar-event" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Facturación</h5>
+                            <p class="card-text text-muted small">
+                                Revise el calendario de facturación por ruta, con fechas límite de captura y procesamiento.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 8: Administración -->
+            <div class="col">
+                <a asp-controller="Usuarios" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 card-custom border-0 p-3 text-center">
+                        <div class="card-body">
+                            <div class="mb-3 text-success" style="color: #9EA681 !important;">
+                                <i class="bi bi-gear-fill" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold" style="color: #2C3C1F;">Administración</h5>
+                            <p class="card-text text-muted small">
+                                Gestione cuentas de usuario, permisos de acceso y configuraciones de auditoría.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
