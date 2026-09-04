@@ -42,6 +42,20 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<RELOCRFOLIO> RELOCRFOLIOs { get; set; }
 
+    public virtual DbSet<C4DescEstatus> C4DescEstatuses { get; set; }
+
+    public virtual DbSet<C2A_DESC_TIPOSERVICIO> C2A_DESC_TIPOSERVICIOs { get; set; }
+
+    public virtual DbSet<SCCATS_L> SCCATS_Ls { get; set; }
+
+    public virtual DbSet<SCCATS_5> SCCATS_5s { get; set; }
+
+    public virtual DbSet<CATAL2C> CATAL2Cs { get; set; }
+
+    public DbSet<CATAL22> CATAL22s { get; set; }
+
+    public DbSet<SCCATS_M> SCCATS_Ms { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
         => optionsBuilder.UseSqlServer("Server=10.19.145.46,1433; Database=scintegral; User Id=usrJESUS; Password=J35u5N0r13g4!; Trusted_Connection=False; MultipleActiveResultSets=True; TrustServerCertificate=True");
@@ -179,8 +193,53 @@ public partial class ApplicationDbContext : DbContext
             entity.HasIndex(e => e.RRF_RPU, "idx_Nonclustered_RELOCRFOLIO_RRF_RPU").HasFillFactor(100);
         });
 
+        modelBuilder.Entity<C4DescEstatus>(entity =>
+        {
+            entity.HasKey(e => e.Clave);
+        });
+
         OnModelCreatingPartial(modelBuilder);
+
+        modelBuilder.Entity<C2A_DESC_TIPOSERVICIO>(entity =>
+        {
+            entity.ToTable("C2A_DESC_TIPOSERVICIO", "dbo");
+
+            entity.HasKey(e => e.CLAVE);
+
+            entity.Property(e => e.DESCRIPCION)
+                .HasMaxLength(255);
+        });
+
+        modelBuilder.Entity<SCCATS_L>(entity =>
+        {
+            entity.ToTable("SCCATS_L", "SCM");
+
+            entity.HasNoKey();
+        });
+
+        modelBuilder.Entity<SCCATS_5>(entity =>
+        {
+            entity.ToTable("SCCATS_5", "SCM");
+
+            entity.HasNoKey();
+        });
+
+        modelBuilder.Entity<CATAL2C>(entity =>
+        {
+            entity.ToTable("CATAL2C", "SCM");
+
+            entity.HasKey(e => e.I2C_RPU);
+        });
+
+        modelBuilder.Entity<CATAL22>()
+         .HasNoKey()
+         .ToTable("CATAL22", "SCM");
+       
+        modelBuilder.Entity<SCCATS_M>()
+         .HasNoKey()
+         .ToTable("SCCATS_M", "SCM");
     }
+    
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

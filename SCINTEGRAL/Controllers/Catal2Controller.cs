@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SCINTEGRAL.Datos;
+using SCINTEGRAL.Helpers;
 using SCINTEGRAL.ViewModels;
 
 namespace SCINTEGRAL.Controllers
@@ -22,18 +23,46 @@ namespace SCINTEGRAL.Controllers
             // 1. Consulta base sin ejecutar en SQL Server
             var query = _context.CATAL2s.AsNoTracking();
 
-            // 2. Búsqueda inteligente: Filtra si coincide con el RPU O con el Nombre
+            // 2. Validación de RPU CFE
+            query = query.Where(c =>
+                c.c2s_rpu.Length == 12 &&
+
+                EF.Functions.Like(
+                    c.c2s_rpu,
+                    "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]"
+                ) &&
+
+                // La agencia debe iniciar con 5
+                c.c2s_rpu.StartsWith("5") &&
+
+                // El mes de contrato (posiciones 6-7) debe estar entre 01 y 12
+                string.Compare(
+                    c.c2s_rpu.Substring(5, 2),
+                    "01"
+                ) >= 0 &&
+
+                string.Compare(
+                    c.c2s_rpu.Substring(5, 2),
+                    "12"
+                ) <= 0
+            );
+
+            // 3. Búsqueda inteligente:
+            // Filtra si coincide con el RPU O con el Nombre
             if (!string.IsNullOrEmpty(buscarTermino))
             {
-                query = query.Where(c => c.c2s_rpu.Contains(buscarTermino)
-                                      || c.c2s_nombre.Contains(buscarTermino));
+                query = query.Where(c =>
+                    c.c2s_rpu.Contains(buscarTermino) ||
+                    c.c2s_nombre.Contains(buscarTermino));
             }
 
-            // 3. Contar totales para la paginación
+            // 4. Contar totales para la paginación
             int totalRegistros = await query.CountAsync();
-            int totalPaginas = (int)Math.Ceiling((double)totalRegistros / registrosPorPagina);
 
-            // 4. Proyección LINQ optimizada (Skip y Take)
+            int totalPaginas =
+                (int)Math.Ceiling((double)totalRegistros / registrosPorPagina);
+
+            // 5. Proyección LINQ optimizada
             var datosPaginados = await query
                 .Skip((pagina - 1) * registrosPorPagina)
                 .Take(registrosPorPagina)
@@ -66,10 +95,14 @@ namespace SCINTEGRAL.Controllers
                 })
                 .ToListAsync();
 
-            // 5. Guardar estados para la vista
+            datosPaginados = datosPaginados
+            .Where(x => RpuHelper.EsRpuValido(x.C2sRpu))
+            .ToList();
+
+            // 6. Guardar estados para la vista
             ViewBag.PaginaActual = pagina;
             ViewBag.TotalPaginas = totalPaginas;
-            ViewBag.BuscarTermino = buscarTermino; // Cambiado a BuscarTermino
+            ViewBag.BuscarTermino = buscarTermino;
 
             return View(datosPaginados);
         }

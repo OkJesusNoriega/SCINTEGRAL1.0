@@ -19,22 +19,53 @@ namespace SCINTEGRAL.Controllers
         {
             int registrosPorPagina = 20;
 
-            // 1. Consulta base sin ejecutar en SQL Server
-            // Nota: Revisa en tu ApplicationDbContext si el scaffold nombró la propiedad como .CATAL3s
+            // ==========================================
+            // 1. CONSULTA BASE
+            // ==========================================
             var query = _context.CATAL3s.AsNoTracking();
 
-            // 2. Búsqueda inteligente: Filtra si coincide con el Número de Medidor O con el RPU
+            // ==========================================
+            // 2. VALIDACIÓN DE RPU CFE
+            // ==========================================
+            query = query.Where(c =>
+                c.I3_RPU.Length == 12 &&
+
+                EF.Functions.Like(
+                    c.I3_RPU,
+                    "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]"
+                ) &&
+
+                // La agencia debe iniciar con 5
+                c.I3_RPU.StartsWith("5") &&
+
+                // Mes de contrato: posiciones 6 y 7
+                string.Compare(c.I3_RPU.Substring(5, 2), "01") >= 0 &&
+                string.Compare(c.I3_RPU.Substring(5, 2), "12") <= 0
+            );
+
+            // ==========================================
+            // 3. BÚSQUEDA POR MEDIDOR O RPU
+            // ==========================================
             if (!string.IsNullOrEmpty(buscarTermino))
             {
-                query = query.Where(c => c.I3_NUMED.Contains(buscarTermino)
-                                      || c.I3_RPU.Contains(buscarTermino));
+                query = query.Where(c =>
+                    c.I3_NUMED.Contains(buscarTermino.Trim()) ||
+                    c.I3_RPU.Contains(buscarTermino.Trim()));
             }
 
-            // 3. Contar totales para la paginación
+            // ==========================================
+            // 4. CONTAR TOTALES
+            // ==========================================
             int totalRegistros = await query.CountAsync();
-            int totalPaginas = (int)Math.Ceiling((double)totalRegistros / registrosPorPagina);
 
-            // 4. Proyección LINQ optimizada (Skip y Take) con los nombres de campos de tu Scaffold
+            int totalPaginas =
+                (int)Math.Ceiling(
+                    (double)totalRegistros / registrosPorPagina
+                );
+
+            // ==========================================
+            // 5. PAGINACIÓN Y PROYECCIÓN
+            // ==========================================
             var datosPaginados = await query
                 .Skip((pagina - 1) * registrosPorPagina)
                 .Take(registrosPorPagina)
@@ -53,7 +84,9 @@ namespace SCINTEGRAL.Controllers
                 })
                 .ToListAsync();
 
-            // 5. Guardar estados para la vista
+            // ==========================================
+            // 6. DATOS PARA LA VISTA
+            // ==========================================
             ViewBag.PaginaActual = pagina;
             ViewBag.TotalPaginas = totalPaginas;
             ViewBag.BuscarTermino = buscarTermino;

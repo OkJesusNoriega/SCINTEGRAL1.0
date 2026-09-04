@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SCINTEGRAL.Datos;
-using SCINTEGRAL.Models; // Asegúrate de apuntar a tu entidad RELOCRFOLIO
+using SCINTEGRAL.Models;
 using SCINTEGRAL.ViewModels;
 using System;
 using System.Linq;
@@ -22,27 +22,45 @@ namespace SCINTEGRAL.Controllers
         {
             int registrosPorPagina = 20;
 
-            IQueryable<RELOCRFOLIO> query = _context.RELOCRFOLIOs.AsNoTracking();
+            IQueryable<RELOCRFOLIO> query = _context.RELOCRFOLIOs
+            .AsNoTracking()
+            .Where(c =>
+              c.RRF_RPU.Length == 12 &&
+              EF.Functions.Like(
+              c.RRF_RPU,
+                "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]"
+               ) &&
+              c.RRF_RPU.StartsWith("5") &&
+
+             // Mes válido: posiciones 6 y 7
+              new[] { "01", "02", "03", "04", "05", "06",
+                "07", "08", "09", "10", "11", "12" }
+                .Contains(c.RRF_RPU.Substring(5, 2))
+              );
 
             if (!string.IsNullOrWhiteSpace(buscarTermino))
             {
                 if (buscarTermino.Length >= 3)
                 {
-                    query = query.Where(c => c.RRF_RPU.StartsWith(buscarTermino));
+                    query = query.Where(c =>
+                        c.RRF_RPU.StartsWith(buscarTermino));
                 }
             }
             else
             {
-                query = query.Take(200); // Protección de rendimiento si no hay búsqueda
+                query = query.Take(200);
             }
 
-            // 1. CALCULAR EL TOTAL DE REGISTROS (Filtrados o limitados a 200)
+            // Calcular total de registros
             int totalRegistros = await query.CountAsync();
 
-            // 2. CALCULAR EL TOTAL DE PÁGINAS (Usando Math.Ceiling para redondear hacia arriba)
-            int totalPaginas = (int)Math.Ceiling((double)totalRegistros / registrosPorPagina);
+            // Calcular total de páginas
+            int totalPaginas = (int)Math.Ceiling(
+                (double)totalRegistros / registrosPorPagina);
 
-            query = query.OrderBy(c => c.RRF_RPU).ThenByDescending(c => c.RRF_AAAAMM);
+            query = query
+                .OrderBy(c => c.RRF_RPU)
+                .ThenByDescending(c => c.RRF_AAAAMM);
 
             var datos = await query
                 .Skip((pagina - 1) * registrosPorPagina)
@@ -61,9 +79,8 @@ namespace SCINTEGRAL.Controllers
                 })
                 .ToListAsync();
 
-            // 3. PASAR LOS DATOS CORRECTOS A LA VISTA
             ViewBag.PaginaActual = pagina;
-            ViewBag.TotalPaginas = totalPaginas; // Ahora sí irá con el número real
+            ViewBag.TotalPaginas = totalPaginas;
             ViewBag.BuscarTermino = buscarTermino;
 
             return View(datos);

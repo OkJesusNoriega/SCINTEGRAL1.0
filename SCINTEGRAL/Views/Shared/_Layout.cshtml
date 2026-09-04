@@ -32,11 +32,17 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navbarContent">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house-door me-1"></i> Inicio
-                            </a>
-                        </li>
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                    <i class="bi bi-house-door me-1"></i> Inicio
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
@@ -171,9 +177,7 @@
                             <a class="nav-link text-white-50 hover-white me-3" asp-area="" asp-controller="Account" asp-action="Login">
                                 <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
                             </a>
-                            <a class="btn btn-outline-light btn-sm py-2 px-3 border-opacity-25" asp-area="" asp-controller="Account" asp-action="Register" style="border-radius: 10px !important;">
-                                <i class="bi bi-person-plus-fill me-1"></i> Registrar Empleado
-                            </a>
+                           
                         }
                     </div>
                 </div>
@@ -192,7 +196,7 @@
             <div class="row align-items-center">
                 <div class="col-md-6 text-md-start mb-2 mb-md-0">
                     <span class="fw-bold text-white">© 2026 SCIntegral Virtual</span> | 
-                    <span class="text-white-50 small">Área de Tecnologías de Información</span>
+                    <span class="text-white-50 small">Área de Sistemas Comerciales y TIC</span>
                 </div>
                 <div class="col-md-6 text-md-end text-white-50 small">
                     Comisión Federal de Electricidad | Desarrollado con ASP.NET Core

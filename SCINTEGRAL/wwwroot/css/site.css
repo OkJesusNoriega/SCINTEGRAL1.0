@@ -354,3 +354,17 @@ h1, h2, h3, h4, h5, h6 {
   bottom: -80px;
   left: -80px;
 }
+
+.disabled-card .card {
+    opacity: .55;
+    filter: grayscale(100%);
+}
+
+.disabled-card:hover .card {
+    transform: none !important;
+}
+
+.bg-purple {
+    background-color: #6f42c1 !important;
+    color: white !important;
+}

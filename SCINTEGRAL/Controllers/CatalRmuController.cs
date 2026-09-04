@@ -22,13 +22,28 @@ namespace SCINTEGRAL.Controllers
         {
             int registrosPorPagina = 20;
 
-            IQueryable<CATALRMU> query = _context.CATALRMUs.AsNoTracking();
+            IQueryable<CATALRMU> query = _context.CATALRMUs
+                .AsNoTracking()
+                .Where(c =>
+                    c.RPU.Length == 12 &&
+                    EF.Functions.Like(
+                        c.RPU,
+                        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]"
+                    ) &&
+                    c.RPU.StartsWith("5") &&
+
+                    // Mes válido: posiciones 6 y 7
+                    new[] { "01", "02", "03", "04", "05", "06",
+                            "07", "08", "09", "10", "11", "12" }
+                        .Contains(c.RPU.Substring(5, 2))
+                );
 
             if (!string.IsNullOrWhiteSpace(buscarTermino))
             {
                 if (buscarTermino.Length >= 3)
                 {
-                    query = query.Where(c => c.RPU.StartsWith(buscarTermino));
+                    query = query.Where(c =>
+                        c.RPU.StartsWith(buscarTermino));
                 }
             }
             else
@@ -36,12 +51,14 @@ namespace SCINTEGRAL.Controllers
                 query = query.Take(200);
             }
 
-            // --- CÁLCULO DINÁMICO DEL TOTAL DE PÁGINAS ---
             int totalRegistros = await query.CountAsync();
-            int totalPaginas = (int)Math.Ceiling((double)totalRegistros / registrosPorPagina);
-            // ----------------------------------------------
 
-            query = query.OrderBy(c => c.RPU).ThenByDescending(c => c.FECHA);
+            int totalPaginas = (int)Math.Ceiling(
+                (double)totalRegistros / registrosPorPagina);
+
+            query = query
+                .OrderBy(c => c.RPU)
+                .ThenByDescending(c => c.FECHA);
 
             var datos = await query
                 .Skip((pagina - 1) * registrosPorPagina)
@@ -58,7 +75,7 @@ namespace SCINTEGRAL.Controllers
                 .ToListAsync();
 
             ViewBag.PaginaActual = pagina;
-            ViewBag.TotalPaginas = totalPaginas; // Enviado a la vista
+            ViewBag.TotalPaginas = totalPaginas;
             ViewBag.BuscarTermino = buscarTermino;
 
             return View(datos);

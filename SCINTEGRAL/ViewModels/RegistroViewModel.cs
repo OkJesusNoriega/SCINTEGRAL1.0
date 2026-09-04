@@ -29,9 +29,17 @@ namespace SCINTEGRAL.ViewModels
         [DataType(DataType.Password)]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "La contraseña debe tener al menos 6 caracteres.")]
         public string Password { get; set; } = string.Empty;
+
         [DataType(DataType.Password)]
         [Display(Name = "Confirmar Contraseña")]
         [Compare("Password", ErrorMessage = "Las contraseñas no coinciden.")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Display(Name = "Administrador o Empleado" )]
+        [Required(ErrorMessage = "El rol es obligatorio.")]
+        public string Rol { get; set; } = "Empleado";
+
+        [Display(Name = " El usuario esta activo o inactivo? " )]
+        public bool Activo { get; set; } = true;
     }
 }

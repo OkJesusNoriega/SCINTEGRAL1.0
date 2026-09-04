@@ -167,7 +167,7 @@
                                         <th class="text-end">Pagado</th>
                                         <th class="text-end">Saldo</th>
                                         <th>Vencimiento</th>
-                                        <th class="text-center">Sts</th>
+                                        <th class="text-center">Estatus</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -196,10 +196,24 @@
                                                                                                 : "-")
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge @(fac.Estatus == "P" || fac.Saldo == 0 ? "bg-success" : "bg-danger")">@fac.Estatus</span>
-                                        </td>
+                                            @{
+                                                        var badgeClass = fac.Estatus switch
+                                                        {
+                                                            "Pagado" => "bg-success",
+                                                            "Vigente" => "bg-danger",
+                                                            "Pago Parcial" => "bg-warning text-dark",
+                                                            "Incobrable" => "bg-dark",
+                                                            "En Reserva" => "bg-info text-dark",
+                                                            "Cancelado" => "bg-secondary",
+                                                            _ => "bg-primary"
+                                                        };
+                                                    }
+
+                                                    <span class="badge @fac.BadgeClass"> @fac.Estatus </span>
+                                                </td>
                                     </tr>
-                                                                        }
+                                                                       
+                                            }
                                     }
                                 </tbody>
                             </table>

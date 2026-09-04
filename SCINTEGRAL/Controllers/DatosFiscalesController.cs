@@ -22,8 +22,23 @@ namespace SCINTEGRAL.Controllers
         {
             int registrosPorPagina = 20;
 
-            IQueryable<DATOS_FISCALE> query = _context.DATOS_FISCALEs.AsNoTracking();
+            // ==========================================
+            // 1. VALIDACIÓN DE RPU CFE
+            // ==========================================
+            IQueryable<DATOS_FISCALE> query = _context.DATOS_FISCALEs
+                .AsNoTracking()
+                .Where(c =>
+                    c.df_rpu.Length == 12 &&
+                    EF.Functions.Like(
+                        c.df_rpu,
+                        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]"
+                    ) &&
+                    c.df_rpu.StartsWith("5")
+                );
 
+            // ==========================================
+            // 2. SI EL USUARIO BUSCÓ UN RPU
+            // ==========================================
             if (!string.IsNullOrWhiteSpace(buscarTermino))
             {
                 if (buscarTermino.Length >= 3)
@@ -36,10 +51,12 @@ namespace SCINTEGRAL.Controllers
                 query = query.Take(200);
             }
 
-            // --- CÁLCULO DINÁMICO DEL TOTAL DE PÁGINAS ---
+            // Cálculo dinámico del total de páginas
             int totalRegistros = await query.CountAsync();
-            int totalPaginas = (int)Math.Ceiling((double)totalRegistros / registrosPorPagina);
-            // ----------------------------------------------
+
+            int totalPaginas = (int)Math.Ceiling(
+                (double)totalRegistros / registrosPorPagina
+            );
 
             query = query.OrderByDescending(c => c.df_fecha_mod);
 
@@ -66,7 +83,7 @@ namespace SCINTEGRAL.Controllers
                 .ToListAsync();
 
             ViewBag.PaginaActual = pagina;
-            ViewBag.TotalPaginas = totalPaginas; // Enviado a la vista
+            ViewBag.TotalPaginas = totalPaginas;
             ViewBag.BuscarTermino = buscarTermino;
 
             return View(datos);

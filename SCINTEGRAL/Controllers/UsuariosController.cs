@@ -7,9 +7,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SCINTEGRAL.DatosUsuarios;
 using SCINTEGRAL.ModelsUsuarios;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SCINTEGRAL.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class UsuariosController : Controller
     {
         private readonly UsuariosDbContext _context;
@@ -55,7 +57,7 @@ namespace SCINTEGRAL.Controllers
         // POST: Usuarios/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("RPE,Email,Nombre,Apellido_Paterno,Apellido_Materno,PasswordHash")] Usuario usuario)
+        public async Task<IActionResult> Create([Bind("RPE,Email,Nombre,Apellido_Paterno,Apellido_Materno,PasswordHash,Rol,Activo")] Usuario usuario)
         {
             if (ModelState.IsValid)
             {
@@ -71,6 +73,7 @@ namespace SCINTEGRAL.Controllers
                 usuario.FechaCreacion = DateTime.Now;
 
                 _context.Add(usuario);
+
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
@@ -99,37 +102,60 @@ namespace SCINTEGRAL.Controllers
         // POST: Usuarios/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(string id, [Bind("RPE,Email,Nombre,Apellido_Paterno,Apellido_Materno,PasswordHash,FechaCreacion")] Usuario usuario)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("IdUsuario,RPE,Email,Nombre,Apellido_Paterno,Apellido_Materno,PasswordHash,Rol,Activo")]
+    Usuario usuario)
         {
-            if (id != usuario.RPE) return NotFound();
-
-            if (ModelState.IsValid)
+            if (id != usuario.IdUsuario)
             {
-                try
-                {
-                    // Validar si cambió la contraseña o si dejó la misma
-                    var usuarioDb = await _context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.RPE == id);
-
-                    if (usuarioDb != null)
-                    {
-                        // Si el texto del formulario es diferente al hash guardado, significa que el admin escribió una NUEVA contraseña
-                        if (usuario.PasswordHash != usuarioDb.PasswordHash)
-                        {
-                            usuario.PasswordHash = BCrypt.Net.BCrypt.HashPassword(usuario.PasswordHash);
-                        }
-                    }
-
-                    _context.Update(usuario);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!UsuarioExists(usuario.RPE)) return NotFound();
-                    else throw;
-                }
-                return RedirectToAction(nameof(Index));
+                return NotFound();
             }
-            return View(usuario);
+
+            if (!ModelState.IsValid)
+            {
+                return View(usuario);
+            }
+
+            // Buscar el usuario original en la BD
+            var usuarioDb = await _context.Usuarios.FindAsync(id);
+
+            if (usuarioDb == null)
+            {
+                return NotFound();
+            }
+
+            // Actualizar únicamente los campos permitidos
+            usuarioDb.RPE = usuario.RPE;
+            usuarioDb.Email = usuario.Email;
+            usuarioDb.Nombre = usuario.Nombre;
+            usuarioDb.Apellido_Paterno = usuario.Apellido_Paterno;
+            usuarioDb.Apellido_Materno = usuario.Apellido_Materno;
+            usuarioDb.Rol = usuario.Rol;
+            usuarioDb.Activo = usuario.Activo;
+
+            // Solo cambiar la contraseña si el administrador escribió una nueva
+            if (!string.IsNullOrWhiteSpace(usuario.PasswordHash))
+            {
+                usuarioDb.PasswordHash =
+                    BCrypt.Net.BCrypt.HashPassword(usuario.PasswordHash);
+            }
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!UsuarioExists(id))
+                {
+                    return NotFound();
+                }
+
+                throw;
+            }
+
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Usuarios/Delete/5
@@ -140,14 +166,16 @@ namespace SCINTEGRAL.Controllers
                 return NotFound();
             }
 
-            var usuario = await _context.Usuarios
-                .FirstOrDefaultAsync(m => m.IdUsuario == id);
-            if (usuario == null)
+            var usuarioDb = await _context.Usuarios
+              .AsNoTracking()
+              .FirstOrDefaultAsync(u => u.IdUsuario == id);
+
+            if (usuarioDb == null)
             {
                 return NotFound();
             }
 
-            return View(usuario);
+            return View(usuarioDb);
         }
 
         // POST: Usuarios/Delete/5
@@ -164,10 +192,10 @@ namespace SCINTEGRAL.Controllers
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
-
-        private bool UsuarioExists(string id)
+       
+        private bool UsuarioExists(int id)
         {
-            return _context.Usuarios.Any(e => e.RPE == id);
+            return _context.Usuarios.Any(e => e.IdUsuario == id);
         }
     }
 }

@@ -5,122 +5,236 @@
 }
 
 <div class="container mt-4 fade-in">
+
+    ```
     <!-- Header Section -->
     <div class="mb-4">
-        <h2 class="fw-bold mb-1" style="color: #2C3C1F;">Editar Usuario</h2>
-        <p class="text-muted small">Actualice la información de la cuenta del usuario seleccionado</p>
+        <h2 class="fw-bold mb-1" style="color: #2C3C1F;">
+            Editar Usuario
+        </h2>
+        <p class="text-muted small">
+            Actualice la información de la cuenta del usuario seleccionado
+        </p>
     </div>
+
 
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <div class="card card-custom border-0 shadow-sm p-4 p-md-5">
-                <form asp-action="Edit">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3 small">
+                    </div>
                     <input type="hidden" asp-for="IdUsuario" />
 
                     <div class="row">
-                        <!-- RPE Input -->
+                        <!-- RPE -->
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <label asp-for="RPE" class="form-label">RPE</label>
+                                <label asp-for="RPE" class="form-label"> RPE
+                                </label>
+
                                 <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-person-badge-fill"></i></span>
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person-badge-fill"></i>
+                                    </span>
+
                                     <input asp-for="RPE" class="form-control" />
                                 </div>
-                                <span asp-validation-for="RPE" class="text-danger small"></span>
+
+                                <span asp-validation-for="RPE" class="text-danger small">
+                                </span>
+
                             </div>
                         </div>
 
-                        <!-- Email Input -->
+                        <!-- Email -->
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <label asp-for="Email" class="form-label">Correo Electrónico</label>
+                                <label asp-for="Email"
+                                       class="form-label">
+                                    Correo Electrónico
+                                </label>
+
                                 <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                    <span class="input-group-text">
+                                        <i class="bi bi-envelope-fill"></i>
+                                    </span>
                                     <input asp-for="Email" class="form-control" type="email" />
                                 </div>
-                                <span asp-validation-for="Email" class="text-danger small"></span>
+
+                                <span asp-validation-for="Email" class="text-danger small">
+                                </span>
+
                             </div>
-                        </div>
+                        </div> 
                     </div>
 
-                    <!-- Nombre Input -->
+                    <!-- Nombre -->
                     <div class="form-group mb-3">
-                        <label asp-for="Nombre" class="form-label">Nombre(s)</label>
+                        <label asp-for="Nombre" class="form-label"> Nombre(s)
+                        </label>
                         <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <span class="input-group-text">
+                                <i class="bi bi-person-fill"></i>
+                            </span>
                             <input asp-for="Nombre" class="form-control" />
+                        
                         </div>
-                        <span asp-validation-for="Nombre" class="text-danger small"></span>
+
+                        <span asp-validation-for="Nombre" class="text-danger small">
+                        </span>
                     </div>
 
                     <div class="row">
                         <!-- Apellido Paterno -->
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <label asp-for="Apellido_Paterno" class="form-label">Apellido Paterno</label>
+                                <label asp-for="Apellido_Paterno"
+                                       class="form-label">
+                                    Apellido Paterno
+                                </label> 
                                 <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person"></i>
+                                    </span>
                                     <input asp-for="Apellido_Paterno" class="form-control" />
                                 </div>
-                                <span asp-validation-for="Apellido_Paterno" class="text-danger small"></span>
+
+                                <span asp-validation-for="Apellido_Paterno" class="text-danger small">
+                                </span>
                             </div>
                         </div>
 
                         <!-- Apellido Materno -->
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <label asp-for="Apellido_Materno" class="form-label">Apellido Materno</label>
+                                <label asp-for="Apellido_Materno"
+                                       class="form-label">
+                                    Apellido Materno
+                                </label>
                                 <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-person-circle"></i></span>
-                                    <input asp-for="Apellido_Materno" class="form-control" />
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person-circle"></i>
+                                    </span> 
+                                    <input asp-for="Apellido_Materno"
+                                           class="form-control" />
                                 </div>
-                                <span asp-validation-for="Apellido_Materno" class="text-danger small"></span>
+                                <span asp-validation-for="Apellido_Materno"
+                                      class="text-danger small">
+                                </span>
+                            </div>
+                        </div> 
+                    </div>
+
+                    <div class="row">
+                        <!-- Rol -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Rol" class="form-label"> Rol del Usuario
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person-gear"></i>
+                                    </span>
+
+                                    <select asp-for="Rol" class="form-select">
+                                        
+                                        <option value="Administrador"> Administrador </option>
+                                        <option value="Empleado"> Empleado </option>
+
+                                    </select>
+
+                                </div>
+
+                                   <span asp-validation-for="Rol" class="text-danger small">
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Estado -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Estado del Usuario
+                                </label>
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="Activo" class="form-check-input" type="checkbox" />
+                                    <label class="form-check-label">
+                                        Usuario activo
+                                    </label>
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="row">
-                        <!-- Password Input -->
+                        <!-- Nueva contraseña -->
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <label asp-for="PasswordHash" class="form-label">Contraseña (Hash)</label>
+                                <label asp-for="PasswordHash"
+                                       class="form-label">
+                                    Nueva contraseña
+                                </label>
+
                                 <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                                    <input asp-for="PasswordHash" type="password" class="form-control" />
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock-fill"></i>
+                                     </span>
+
+                                    <input asp-for="PasswordHash" type="password" 
+                                           class="form-control" placeholder="Dejar vacío para conservar la actual" />
                                 </div>
-                                <span asp-validation-for="PasswordHash" class="text-danger small"></span>
+                                <small class="text-muted">
+                                    La contraseña será almacenada de forma segura.
+                                </small>
                             </div>
                         </div>
 
-                        <!-- Fecha de Creación -->
+                        <!-- Fecha creación -->
                         <div class="col-md-6 mb-4">
                             <div class="form-group">
-                                <label asp-for="FechaCreacion" class="form-label">Fecha de Creación</label>
+                                <label asp-for="FechaCreacion"
+                                       class="form-label"> Fecha de Creación
+                                </label>
+
                                 <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    <span class="input-group-text">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </span>
                                     <input asp-for="FechaCreacion" class="form-control" readonly />
                                 </div>
-                                <span asp-validation-for="FechaCreacion" class="text-danger small"></span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Actions -->
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
-                        <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2.5">
-                            <i class="bi bi-arrow-left me-2"></i> Regresar al Listado
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary px-4 py-2">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Regresar al Listado
                         </a>
-                        <button type="submit" class="btn btn-primary px-5 py-2.5 shadow-sm">
-                            <i class="bi bi-save-fill me-2"></i> Guardar Cambios
+                        <button type="submit"
+                                class="btn btn-primary px-5 py-2 shadow-sm">
+                            <i class="bi bi-save-fill me-2"></i>
+                            Guardar Cambios
                         </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
+    ```
+
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    ```
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    ```
+
 }

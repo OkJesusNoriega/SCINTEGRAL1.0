@@ -27,18 +27,32 @@
                         <thead>
                             <tr>
                                 <th><i class="bi bi-person-badge-fill me-1"></i> RPE</th>
-                                <th><i class="bi bi-envelope-fill me-1"></i> @Html.DisplayNameFor(model => model.Email)</th>
+                                <th><i class="bi bi-envelope-fill me-1"></i> Correo</th>
                                 <th><i class="bi bi-person-fill me-1"></i> Nombre Completo</th>
-                                <th><i class="bi bi-lock-fill me-1"></i> Contraseña</th>
-                                <th><i class="bi bi-calendar-event-fill me-1"></i> Alta</th>
-                                <th class="text-center"><i class="bi bi-tools me-1"></i> Acciones</th>
+                                <th>
+                                    <i class="bi bi-shield-lock-fill me-1"></i>
+                                    Rol
+                                </th>
+                                <th>
+                                    <i class="bi bi-toggle-on me-1"></i>
+                                    Estado
+                                </th>
+                                <th>
+                                    <i class="bi bi-calendar-event-fill me-1"></i>
+                                    Fecha Alta
+                                </th>
+                                <th class="text-center">
+                                    <i class="bi bi-tools me-1"></i>
+                                    Acciones
+                                </th>
                             </tr>
                         </thead>
+
                         <tbody>
                             @if (!Model.Any())
                             {
                                 <tr>
-                                    <td colspan="6" class="text-center p-5 text-muted">
+                                    <td colspan="7" class="text-center p-5 text-muted">
                                         <i class="bi bi-people-fill d-block mb-2" style="font-size: 2.5rem; opacity: 0.3;"></i>
                                         No se encontraron usuarios registrados en el sistema.
                                     </td>
@@ -47,17 +61,47 @@
                             @foreach (var item in Model)
                             {
                                 <tr>
-                                    <td class="fw-bold" style="color: #2C3C1F;">@item.RPE</td>
-                                    <td class="text-muted">@item.Email</td>
-                                    <td>
-                                        <span class="fw-medium text-dark">@item.Nombre @item.Apellido_Paterno @item.Apellido_Materno</span>
+                                    <td class="fw-bold" style="color: #2C3C1F;">
+                                        @item.RPE
+                                    </td>
+
+                                    <td class="text-muted">
+                                        @item.Email
                                     </td>
                                     <td>
-                                        <code class="text-secondary small">••••••••••••</code>
+                                        <span class="fw-medium text-dark">
+                                            @item.Nombre @item.Apellido_Paterno @item.Apellido_Materno
+                                        </span>
                                     </td>
-                                    <td class="small text-muted">
-                                        @(item.FechaCreacion.HasValue ? item.FechaCreacion.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")
+                                    <td>
+                                        @if (item.Rol == "Administrador") {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-shield-fill-check"></i> Administrador
+                                            </span>
+                                        }
+                                        else {
+                                            <span class="badge bg-primary">
+                                                <i class="bi bi-person-fill"></i> Empleado
+                                            </span>
+                                        }
+
                                     </td>
+                                    <td>
+                                        @if (item.Activo){
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle-fill"></i> Activo
+                                            </span>
+                                        }
+                                        else{
+                                        <span class="badge bg-secondary">
+                                          <i class="bi bi-x-circle-fill"></i> Inactivo
+                                            </span>
+                                        }
+                                </td>
+                                <td class="small text-muted">
+                                    @(item.FechaCreacion.HasValue?item.FechaCreacion.Value.ToString("dd/MM/yyyy HH:mm"):"N/A")
+                                </td>
+
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-2">
                                             <a asp-action="Edit" asp-route-id="@item.IdUsuario" class="btn btn-sm btn-outline-secondary" title="Editar" style="border-radius: 8px !important; padding: 0.4rem 0.6rem;">

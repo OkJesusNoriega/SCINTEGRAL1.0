@@ -32,6 +32,11 @@ public partial class Usuario
     [StringLength(72)]
     public string PasswordHash { get; set; } = null!;
 
+    [StringLength(20)]
+    public string Rol { get; set; } = "Empleado";
+
+    public bool Activo { get; set; } = true;
+
     [Column(TypeName = "datetime")]
     public DateTime? FechaCreacion { get; set; }
 }

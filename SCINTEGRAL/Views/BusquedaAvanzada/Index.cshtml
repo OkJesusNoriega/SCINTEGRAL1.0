@@ -5,253 +5,314 @@
     List<SCINTEGRAL.ViewModels.ClienteResultadoViewModel> coincidencias = ViewBag.Coincidencias;
 }
 
-<div class="container-fluid mt-4">
+<div class="container py-4">
 
-    <div class="card shadow border-0 rounded-3 mb-4">
-        <div class="card-body p-4 bg-dark text-white rounded-3">
-            <h2 class="m-0"><i class="bi bi-search text-warning me-2"></i> Búsqueda Avanzada de Clientes</h2>
-            <p class="text-white-50 m-0 mt-1">Busque ingresando el RPU o el Nombre del cliente para consolidar expedientes.</p>
-        </div>
-    </div>
-
-    <div class="card shadow border-0 rounded-3 mb-4">
+    <!-- ENCABEZADO -->
+    <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #1f2937, #111827);">
         <div class="card-body p-4">
-            <form asp-action="BuscarClientes" method="get" class="row g-3">
-
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold text-secondary">Buscar por RPU</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-hash"></i></span>
-                        <input type="text" asp-for="CriterioRPU" class="form-control" placeholder="Ej. 123456789012" />
-                    </div>
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <i class="bi bi-search text-warning" style="font-size: 2rem;"></i>
                 </div>
-
-                <div class="col-md-5">
-                    <label class="form-label fw-semibold text-secondary">Buscar por Nombre / Razón Social</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
-                        <input type="text" asp-for="CriterioNombre" class="form-control" placeholder="Ej. Juan Pérez..." />
-                    </div>
+                <div>
+                    <h2 class="text-white fw-bold mb-1">Búsqueda Avanzada de Clientes</h2>
+                    <p class="text-light mb-0">
+                        Consulta expedientes individuales o genera exportaciones masivas a Excel.
+                    </p>
                 </div>
-
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
-                        <i class="bi bi-search me-1"></i> Consultar Base de Datos
-                    </button>
-                </div>
-
-            </form>
+            </div>
         </div>
     </div>
 
-    @if (coincidencias != null)
-    {
-        <div class="card shadow border-0 rounded-3">
-            <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
-                <h5 class="m-0 text-secondary">
-                    <i class="bi bi-list-stars text-primary me-2"></i> Coincidencias Encontradas (@coincidencias.Count)
-                </h5>
-            </div>
+    <!-- PESTAÑAS -->
+    <ul class="nav nav-pills nav-fill mb-4" id="modoBusqueda" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold"
+                    id="individual-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#individual"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-person me-2"></i>Consulta Individual
+            </button>
+        </li>
 
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped mb-0 align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>RPU</th>
-                                <th>Nombre Completo / Razón Social</th>
-                                <th>RFC</th>
-                                <th>Tarifa</th>
-                                <th class="text-center">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (!coincidencias.Any())
-                            {
-                                <tr>
-                                    <td colspan="5" class="text-center py-4 text-muted">
-                                        No se encontraron clientes con los criterios ingresados. Intente otra combinación.
-                                    </td>
-                                </tr>
-                            }
-                            else
-                            {
-                                @foreach (var cliente in coincidencias)
-                                {
-                                    <tr>
-                                        <td class="fw-bold text-primary">@cliente.RPU</td>
-                                        <td>@cliente.Nombre</td>
-                                        <td class="font-monospace">@cliente.RFC</td>
-                                        <td><span class="badge bg-light text-dark border">@cliente.Tarifa</span></td>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold"
+                    id="masivo-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#masivo"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-file-earmark-excel me-2"></i>Exportación Masiva
+            </button>
+        </li>
+    </ul>
 
-                                        <td class="text-center">
-                                            <div class="d-flex justify-content-center gap-1">
-                                                <a asp-action="DetalleConsolidado" asp-route-rpu="@cliente.RPU" class="btn btn-success btn-sm px-3 rounded-pill shadow-sm">
-                                                    <i class="bi bi-folder2-open me-1"></i> Ver Expediente
-                                                </a>
+    <div class="tab-content" id="modoBusquedaContent">
 
-                                                <button type="button" class="btn btn-outline-primary btn-sm px-3 rounded-pill shadow-sm" onclick="agregarAListaExcel('@cliente.RPU')">
-                                                    <i class="bi bi-plus-circle me-1"></i> Añadir
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                }
-                            }
-                        </tbody>
-                    </table>
+        <!-- CONSULTA INDIVIDUAL -->
+        <div class="tab-pane fade show active" id="individual" role="tabpanel">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-search me-2"></i>Buscar Cliente
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form asp-action="BuscarClientes" method="get" class="row g-4">
+
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold text-dark">
+                                <i class="bi bi-hash text-success me-1"></i>RPU
+                            </label>
+
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-hash"></i>
+                                </span>
+
+                                <input asp-for="CriterioRPU"
+                                       class="form-control"
+                                       placeholder="Ej. 520060800280" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold text-dark">
+                                <i class="bi bi-person text-success me-1"></i>Nombre o Razón Social
+                            </label>
+
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-person"></i>
+                                </span>
+
+                                <input asp-for="CriterioNombre"
+                                       class="form-control"
+                                       placeholder="Ej. Perez Ochoa Juan" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit"
+                                    class="btn btn-success btn-lg w-100 fw-semibold shadow-sm">
+                                <i class="bi bi-search me-1"></i>Buscar
+                            </button>
+                        </div>
+
+                    </form>
+
                 </div>
             </div>
-        </div>
-    }
 
-    <!-- SECCIÓN: Expedientes Seleccionados -->
-    <div class="card shadow border-0 rounded-3 mt-4" id="seccion-seleccionados" style="@(ViewBag.Seleccionados == null || ((List<SCINTEGRAL.ViewModels.ClienteResultadoViewModel>)ViewBag.Seleccionados).Count == 0 ? "display: none;" : "")">
-        <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center rounded-top-3">
-            <h5 class="m-0">
-                <i class="bi bi-folder-check text-warning me-2"></i> Expedientes Seleccionados 
-                <span id="contador-seleccionados" class="badge bg-primary ms-2">@(ViewBag.Seleccionados != null ? ((List<SCINTEGRAL.ViewModels.ClienteResultadoViewModel>)ViewBag.Seleccionados).Count : 0)</span>
-            </h5>
-            <a asp-action="ExportarTodosExcel" class="btn btn-warning btn-sm fw-bold shadow-sm" id="btn-exportar-todos">
-                <i class="bi bi-file-earmark-excel-fill me-1"></i> Exportar Todos a Excel
-            </a>
+            <!-- RESULTADOS -->
+            @if (coincidencias != null)
+            {
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="m-0 text-secondary">
+                            <i class="bi bi-list-stars text-success me-2"></i>
+                            Coincidencias Encontradas (@coincidencias.Count)
+                        </h5>
+                    </div>
+
+                    <div class="card-body p-0">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover table-striped mb-0 align-middle">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>RPU</th>
+                                        <th>Nombre Completo / Razón Social</th>
+                                        <th>RFC</th>
+                                        <th>Tarifa</th>
+                                        <th class="text-center">Acción</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @if (!coincidencias.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-muted">
+                                                No se encontraron clientes con los criterios ingresados.
+                                            </td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var cliente in coincidencias)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold text-primary">@cliente.RPU</td>
+                                                <td>@cliente.Nombre</td>
+                                                <td class="font-monospace">@cliente.RFC</td>
+                                                <td>
+                                                    <span class="badge bg-light text-dark border">
+                                                        @cliente.Tarifa
+                                                    </span>
+                                                </td>
+
+                                                <td class="text-center">
+                                                    <a asp-action="DetalleConsolidado"
+                                                       asp-route-rpu="@cliente.RPU"
+                                                       class="btn btn-success btn-sm px-3 rounded-pill shadow-sm">
+                                                        <i class="bi bi-folder2-open me-1"></i>
+                                                        Ver Expediente
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0 align-middle" id="tabla-seleccionados">
-                    <thead class="table-secondary">
-                        <tr>
-                            <th>RPU</th>
-                            <th>Nombre Completo / Razón Social</th>
-                            <th>RFC</th>
-                            <th>Tarifa</th>
-                            <th class="text-center">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (ViewBag.Seleccionados != null)
-                        {
-                            foreach (var cliente in (List<SCINTEGRAL.ViewModels.ClienteResultadoViewModel>)ViewBag.Seleccionados)
-                            {
-                                <tr id="fila-sel-@cliente.RPU">
-                                    <td class="fw-bold text-primary">@cliente.RPU</td>
-                                    <td>@cliente.Nombre</td>
-                                    <td class="font-monospace">@cliente.RFC</td>
-                                    <td><span class="badge bg-light text-dark border">@cliente.Tarifa</span></td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-sm px-3 rounded-pill shadow-sm" onclick="quitarDeListaExcel('@cliente.RPU')">
-                                            <i class="bi bi-trash me-1"></i> Quitar
-                                        </button>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
+
+        <!-- EXPORTACIÓN MASIVA -->
+        <div class="tab-pane fade" id="masivo" role="tabpanel">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-earmark-excel me-2"></i>
+                        Exportación Masiva a Excel
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="d-flex">
+                            <i class="bi bi-info-circle-fill me-3 fs-4"></i>
+                            <div>
+                                <h6 class="fw-bold mb-2">Instrucciones</h6>
+                                <ul class="mb-0">
+                                    <li>Pegue <strong>un RPU por línea</strong>.</li>
+                                    <li>También puede usar <strong>comas (,)</strong>, <strong>espacios</strong> o <strong>punto y coma (;</strong>).</li>
+                                    <li>Los <strong>RPUs duplicados</strong> se eliminarán automáticamente.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark">Ejemplo</label>
+
+                        <div class="bg-light border rounded p-3">
+<pre class="mb-0 text-muted">520060800280
+520060800281
+520060800282
+
+o bien
+
+520060800280,520060800281,520060800282</pre>
+                        </div>
+                    </div>
+
+                    <form asp-action="ExportarListaExcel" method="post">
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-dark">
+                                Pegue aquí los RPUs
+                            </label>
+
+                            <textarea name="listadoRpus"
+                                      class="form-control"
+                                      rows="10"
+                                      placeholder="520060800280
+520060800281
+520060800282"></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check me-1"></i>
+                                Se exportará un archivo consolidado en formato Excel.
+                            </small>
+
+                            <button type="submit"
+                                    class="btn btn-success btn-lg px-4 fw-semibold shadow-sm">
+                                <i class="bi bi-download me-2"></i>
+                                Exportar Listado de Excel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
             </div>
+
         </div>
+
     </div>
 
 </div>
 
-@section Scripts {
-    <script>
-        function agregarAListaExcel(rpu) {
-            fetch('@Url.Action("AgregarRpu", "BusquedaAvanzada")', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: 'rpu=' + encodeURIComponent(rpu)
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('contador-seleccionados').innerText = data.count;
-                    document.getElementById('seccion-seleccionados').style.display = 'block';
+<style>
+    .nav-pills .nav-link {
+        border-radius: 14px;
+        padding: 14px 20px;
+        color: #495057;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        transition: all 0.25s ease;
+    }
 
-                    if (!document.getElementById('fila-sel-' + data.cliente.rpu)) {
-                        const tbody = document.querySelector('#tabla-seleccionados tbody');
-                        const newRow = document.createElement('tr');
-                        newRow.id = 'fila-sel-' + data.cliente.rpu;
-                        newRow.innerHTML = `
-                            <td class="fw-bold text-primary">${data.cliente.rpu}</td>
-                            <td>${data.cliente.nombre}</td>
-                            <td class="font-monospace">${data.cliente.rfc}</td>
-                            <td><span class="badge bg-light text-dark border">${data.cliente.tarifa}</span></td>
-                            <td class="text-center">
-                                <button type="button" class="btn btn-outline-danger btn-sm px-3 rounded-pill shadow-sm" onclick="quitarDeListaExcel('${data.cliente.rpu}')">
-                                    <i class="bi bi-trash me-1"></i> Quitar
-                                </button>
-                            </td>
-                        `;
-                        tbody.appendChild(newRow);
-                    }
-                    
-                    alert('Expediente agregado: ' + data.cliente.rpu);
-                } else {
-                    alert(data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Ocurrió un error al intentar agregar el expediente.');
-            });
+        .nav-pills .nav-link:hover {
+            background-color: #e9ecef;
+            transform: translateY(-1px);
         }
 
-        function quitarDeListaExcel(rpu) {
-            fetch('@Url.Action("QuitarRpu", "BusquedaAvanzada")', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: 'rpu=' + encodeURIComponent(rpu)
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('contador-seleccionados').innerText = data.count;
-
-                    const row = document.getElementById('fila-sel-' + rpu);
-                    if (row) {
-                        row.remove();
-                    }
-
-                    if (data.count === 0) {
-                        document.getElementById('seccion-seleccionados').style.display = 'none';
-                    }
-                } else {
-                    alert(data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Ocurrió un error al intentar quitar el expediente.');
-            });
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #198754, #157347);
+            color: white;
+            border-color: #198754;
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
         }
 
-        document.addEventListener("DOMContentLoaded", function() {
-            const countElem = document.getElementById('contador-seleccionados');
-            if (countElem) {
-                const count = parseInt(countElem.innerText);
-                if (count > 0) {
-                    document.getElementById('seccion-seleccionados').style.display = 'block';
-                }
-            }
+    .card {
+        border-radius: 18px;
+        overflow: hidden;
+    }
 
-            document.getElementById('btn-exportar-todos')?.addEventListener('click', function(e) {
-                setTimeout(() => {
-                    const tbody = document.querySelector('#tabla-seleccionados tbody');
-                    if (tbody) tbody.innerHTML = '';
-                    
-                    const countElem = document.getElementById('contador-seleccionados');
-                    if (countElem) countElem.innerText = '0';
-                    
-                    const seccion = document.getElementById('seccion-seleccionados');
-                    if (seccion) seccion.style.display = 'none';
-                }, 1000);
-            });
-        });
-    </script>
-}
+    .form-control,
+    .form-select,
+    .input-group-text {
+        border-radius: 12px;
+    }
 
+        .form-control:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+        }
+
+    .btn {
+        border-radius: 12px;
+    }
+
+    pre {
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+</style>

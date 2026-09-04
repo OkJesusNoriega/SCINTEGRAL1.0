@@ -7,6 +7,7 @@ using SCINTEGRAL.ViewModels;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SCINTEGRAL.Controllers
 {
@@ -19,10 +20,15 @@ namespace SCINTEGRAL.Controllers
         }
 
         // GET: Account/Register
+        [Authorize(Roles = "Administrador")]
         [HttpGet]
-        public IActionResult Register() => View();
+        public IActionResult Register()
+        {
+            return View();
+        }
 
         // POST: Account/Register
+        [Authorize(Roles = "Administrador")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegistroViewModel model)
@@ -45,12 +51,17 @@ namespace SCINTEGRAL.Controllers
             // 3. Encriptar contraseña con BCrypt (Genera un hash exacto de 60 caracteres)
             var nuevoUsuario = new Usuario // Reemplaza por el nombre exacto de tu entidad mapeada
             {
+
                 RPE = model.Rpe,
                 Email = model.Email,
                 Nombre = model.Nombre,
                 Apellido_Paterno = model.ApellidoPaterno,
                 Apellido_Materno = model.ApellidoMaterno,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+
+                Rol = model.Rol,
+                Activo = model.Activo,
+
                 FechaCreacion = DateTime.Now
             };
             try
@@ -82,6 +93,13 @@ namespace SCINTEGRAL.Controllers
             // Buscar al usuario por RPE o por Correo
             var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.RPE == model.Credencial || u.Email == model.Credencial);
 
+            if (usuario != null && !usuario.Activo)
+            {
+                ModelState.AddModelError("", "Este usuario se encuentra desactivado. Contacta al administrador.");
+                return View(model);
+            }
+
+
             // Verificar la contraseña usando BCrypt
             if (usuario == null || !BCrypt.Net.BCrypt.Verify(model.Password, usuario.PasswordHash))
             {
@@ -94,7 +112,8 @@ namespace SCINTEGRAL.Controllers
              {
                   new Claim(ClaimTypes.NameIdentifier, usuario.RPE),
                   new Claim(ClaimTypes.Name, $"{usuario.Nombre} {usuario.Apellido_Paterno}"),
-                  new Claim(ClaimTypes.Email, usuario.Email)
+                  new Claim(ClaimTypes.Email, usuario.Email),
+                  new Claim(ClaimTypes.Role, usuario.Rol)
              };
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
